@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSU SSO Test - Production Ready</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: #2c3e50; margin: 0; font-size: 2.5em; }
+        .header p { color: #666; margin: 10px 0; font-size: 1.1em; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; color: #856404; padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .test-btn { display: block; width: 100%; padding: 15px; margin: 10px 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; text-align: center; border-radius: 10px; font-size: 16px; font-weight: 600; transition: all 0.3s; }
+        .test-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
+        .config-display { background: #f8f9fa; padding: 20px; border-radius: 8px; font-family: monospace; font-size: 0.9em; margin: 15px 0; overflow-x: auto; }
+        .result { background: #f9f9f9; padding: 15px; border-radius: 8px; margin: 15px 0; min-height: 100px; }
+        .error { background: #f8d7da; color: #721c24; }
+        .success-result { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ PSU SSO Test</h1>
+            <p>Production Ready Configuration</p>
+        </div>
+        
+        <div class="success">
+            <strong>✅ Configuration ใหม่:</strong><br>
+            ระบบได้รับการอัพเดตเป็น PSU SSO จริงแล้ว พร้อม credentials และ endpoints ที่ถูกต้อง
+        </div>
+
+        <div class="config-display">
+            <strong>🔧 PSU SSO Configuration:</strong><br>
+            Client ID: JciA24JxY3HrUuQvCi5saIlsHhT7NQC8cYIgE7Ga<br>
+            Authorization URL: https://psusso.psu.ac.th:8443/application/o/authorize/<br>
+            Token URL: https://psusso.psu.ac.th:8443/application/o/token/<br>
+            User Info URL: https://psusso.psu.ac.th:8443/application/o/userinfo/<br>
+        </div>
+
+        <a href="../backend/sso_login.php?action=test_config" 
+           class="test-btn" onclick="testPSUConfig(event)">🔍 ทดสอบ PSU SSO Configuration</a>
+
+        <a href="../backend/sso_login.php?action=login" 
+           class="test-btn">🚀 ทดสอบ PSU SSO Login</a>
+
+    <a href="/frontend/login.html" 
+           class="test-btn">📱 ไปหน้า Login หลัก</a>
+
+        <div id="result" class="result">
+            <strong>📊 ผลลัพธ์จะแสดงที่นี่...</strong>
+        </div>
+
+        <div class="info">
+            <strong>📋 ขั้นตอนการทดสอบ:</strong><br>
+            1. คลิก "ทดสอบ PSU SSO Configuration" เพื่อตรวจสอบการตั้งค่า<br>
+            2. คลิก "ทดสอบ PSU SSO Login" เพื่อทดสอบการ login<br>
+            3. จะ redirect ไปที่ PSU SSO Portal<br>
+            4. Login ด้วยบัญชี PSU ของคุณ<br>
+            5. หลัง authorize แล้วจะกลับมาที่ระบบ
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ สำคัญ:</strong><br>
+            • ต้องเข้าถึงได้จาก psusso.psu.ac.th (PSU Network)<br>
+            • ต้องมี VPN หรืออยู่ใน PSU network<br>
+            • Redirect URI ต้องตรงกับที่ลงทะเบียนไว้ใน PSU SSO
+        </div>
+
+        <div class="info">
+            <strong>🌐 Network Requirements:</strong><br>
+            • <strong>Development:</strong> http://localhost/ProjectNew/backend/sso_callback.php<br>
+            • <strong>Production:</strong> https://your-domain.com/ProjectNew/backend/sso_callback.php<br>
+            • <strong>PSU Domain:</strong> https://[psu-domain]/ProjectNew/backend/sso_callback.php
+        </div>
+    </div>
+
+    <script>
+        function testPSUConfig(event) {
+            event.preventDefault();
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<strong>🔄 กำลังทดสอบ PSU SSO configuration...</strong>';
+            resultDiv.className = 'result';
+            
+            fetch('../backend/sso_login.php?action=test_config')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    resultDiv.className = 'result success-result';
+                    resultDiv.innerHTML = `
+                        <strong>✅ PSU SSO Configuration ถูกต้อง!</strong><br>
+                        <strong>📊 Status:</strong><br>
+                        <pre>${JSON.stringify(data.config_status, null, 2)}</pre>
+                        <strong>🎯 Ready for PSU SSO Login!</strong>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <strong>❌ Configuration มีปัญหา!</strong><br>
+                        <strong>Error:</strong> ${data.message}<br>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            })
+            .catch(error => {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <strong>❌ เกิดข้อผิดพลาดในการเชื่อมต่อ!</strong><br>
+                    <strong>Error:</strong> ${error.message}<br>
+                    <strong>Possible Causes:</strong><br>
+                    • ไม่ได้เชื่อมต่อ PSU Network<br>
+                    • ต้องใช้ VPN เพื่อเข้าถึง psusso.psu.ac.th<br>
+                    • Firewall blocking connection
+                `;
+            });
+        }
+
+        // แสดงข้อความต้อนรับ
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🏛️ PSU SSO Test Page โหลดเสร็จแล้ว!');
+            console.log('🔧 Configuration: Production Ready');
+        });
+    </script>
+</body>
+</html>

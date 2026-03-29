@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แก้ไขข้อมูลผู้ใช้ - ระบบยืม-คืนอุปกรณ์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 10px 15px !important;
+                font-size: 0.9em !important;
+            }
+            
+            .nav-brand {
+                font-size: 1.2em !important;
+            }
+            
+            .btn-back {
+                padding: 8px 15px !important;
+                font-size: 0.9em !important;
+            }
+            
+            .container {
+                max-width: none !important;
+                margin: 0 10px !important;
+            }
+            
+            .profile-card {
+                padding: 25px !important;
+                border-radius: 15px !important;
+            }
+            
+            .profile-avatar {
+                width: 100px !important;
+                height: 100px !important;
+                font-size: 2.5em !important;
+            }
+            
+            .credit-display {
+                padding: 15px !important;
+            }
+            
+            .credit-display div[style*="font-size:2em"] {
+                font-size: 1.5em !important;
+            }
+            
+            h2 {
+                font-size: 1.5rem !important;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar {
+                padding: 8px 10px !important;
+            }
+            
+            .container {
+                margin: 0 5px !important;
+            }
+            
+            .profile-card {
+                padding: 20px !important;
+            }
+            
+            .profile-avatar {
+                width: 80px !important;
+                height: 80px !important;
+                font-size: 2em !important;
+            }
+            
+            .form-control {
+                padding: 10px 14px !important;
+                font-size: 0.95em !important;
+            }
+            
+            .btn {
+                padding: 12px 20px !important;
+                font-size: 1em !important;
+            }
+            
+            h2 {
+                font-size: 1.3rem !important;
+            }
+            
+            .credit-display h4 {
+                font-size: 1.1rem !important;
+            }
+        }
+
+        /* Form enhancements */
+        .form-control:focus {
+            border-color: #667eea !important;
+            box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25) !important;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2) !important;
+        }
+
+        .password-toggle:hover {
+            color: #667eea !important;
+        }
+
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+
+        .is-valid {
+            border-color: #28a745 !important;
+        }
+
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; font-family: 'Kanit', sans-serif;">
+
+    <!-- Top Navigation -->
+    <div class="navbar" style="position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);padding:15px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 20px rgba(0,0,0,0.1);">
+        <div class="nav-brand" style="font-size:1.5em;font-weight:600;color:#667eea;">
+            <i class="bi bi-person-gear"></i> แก้ไขข้อมูลผู้ใช้
+        </div>
+        <div class="nav-actions" style="display:flex;gap:15px;align-items:center;">
+            <button onclick="goBack()" class="btn-back" style="padding:10px 20px;background:linear-gradient(135deg,#6c757d,#495057);color:white;border:none;border-radius:25px;cursor:pointer;transition:all 0.3s ease;">
+                <i class="bi bi-arrow-left"></i> ย้อนกลับ
+            </button>
+        </div>
+    </div>
+
+    <div style="margin-top:100px;padding:20px;">
+        <div class="container" style="max-width:600px;margin:0 auto;">
+            <div class="profile-card" style="background:white;border-radius:20px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,0.1);">
+                
+                <!-- Profile Header -->
+                <div class="text-center mb-4">
+                    <div class="profile-avatar" style="width:120px;height:120px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;color:white;font-size:3em;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h2 style="color:#333;margin:0;font-weight:600;">แก้ไขข้อมูลส่วนตัว</h2>
+                    <p style="color:#666;margin:5px 0;">อัปเดตข้อมูลของคุณ</p>
+                </div>
+
+                <!-- Alert Messages -->
+                <div id="alertContainer"></div>
+
+                <!-- Profile Form -->
+                <form id="profileForm">
+                    <!-- Credit Display -->
+                    <div class="credit-display mb-4" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-radius:15px;padding:20px;text-align:center;">
+                        <h4 style="color:white;margin:0 0 10px 0;"><i class="bi bi-wallet2"></i> เครดิตคงเหลือ</h4>
+                        <div style="font-size:2em;font-weight:600;" id="creditAmount">฿0.00</div>
+                        <small style="opacity:0.9;">ใช้สำหรับการยืมอุปกรณ์</small>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight:500;color:#333;">ชื่อผู้ใช้</label>
+                            <input type="text" id="username" class="form-control" readonly style="background:#f8f9fa;border:2px solid #e9ecef;border-radius:12px;padding:12px 16px;font-size:1em;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight:500;color:#333;">อีเมล <span style="color:#dc3545;">*</span></label>
+                            <input type="email" id="email" class="form-control" required style="border:2px solid #e9ecef;border-radius:12px;padding:12px 16px;font-size:1em;transition:border-color 0.3s;" placeholder="example@email.com">
+                            <div class="invalid-feedback">กรุณากรอกอีเมลที่ถูกต้อง</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight:500;color:#333;">ชื่อจริง</label>
+                            <input type="text" id="firstName" class="form-control" style="border:2px solid #e9ecef;border-radius:12px;padding:12px 16px;font-size:1em;transition:border-color 0.3s;" placeholder="ชื่อจริง">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight:500;color:#333;">นามสกุล</label>
+                            <input type="text" id="lastName" class="form-control" style="border:2px solid #e9ecef;border-radius:12px;padding:12px 16px;font-size:1em;transition:border-color 0.3s;" placeholder="นามสกุล">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-weight:500;color:#333;">เบอร์โทรศัพท์</label>
+                            <input type="tel" id="phone" class="form-control" style="border:2px solid #e9ecef;border-radius:12px;padding:12px 16px;font-size:1em;transition:border-color 0.3s;" placeholder="0812345678" maxlength="10">
+                            <small class="text-muted">ตัวอย่าง: 0812345678</small>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Spacer for alignment -->
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" style="font-weight:500;color:#333;">ที่อยู่</label>
+                            <textarea id="address" class="form-control" rows="3" style="border:2px solid #e9ecef;border-radius:12px;padding:12px 16px;font-size:1em;resize:vertical;min-height:80px;" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+                            <small class="text-muted">ที่อยู่สำหรับการจัดส่ง (ถ้ามี)</small>
+                        </div>
+                    </div>
+
+                    <!-- Change Password Section -->
+                    <div class="mt-4">
+                        <div class="form-check mb-3" id="changePasswordContainer">
+                            <input class="form-check-input" type="checkbox" id="changePassword" style="transform:scale(1.2);">
+                            <label class="form-check-label" for="changePassword" style="font-weight:500;color:#333;margin-left:8px;">
+                                เปลี่ยนรหัสผ่าน
+                            </label>
+                        </div>
+                        
+                        <div id="passwordSection" style="display:none;">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" style="font-weight:500;color:#333;">รหัสผ่านปัจจุบัน <span style="color:#dc3545;">*</span></label>
+                                    <div class="position-relative">
+                                        <input type="password" id="currentPassword" class="form-control" style="border:2px solid #e9ecef;border-radius:12px;padding:12px 50px 12px 16px;font-size:1em;transition:border-color 0.3s;">
+                                        <button type="button" class="btn position-absolute" style="right:10px;top:50%;transform:translateY(-50%);border:none;background:none;color:#6c757d;" onclick="togglePassword('currentPassword')">
+                                            <i class="bi bi-eye" id="currentPasswordIcon"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" style="font-weight:500;color:#333;">รหัสผ่านใหม่ <span style="color:#dc3545;">*</span></label>
+                                    <div class="position-relative">
+                                        <input type="password" id="newPassword" class="form-control" style="border:2px solid #e9ecef;border-radius:12px;padding:12px 50px 12px 16px;font-size:1em;transition:border-color 0.3s;" minlength="6" placeholder="รหัสผ่านใหม่">
+                                        <button type="button" class="btn position-absolute" style="right:10px;top:50%;transform:translateY(-50%);border:none;background:none;color:#6c757d;" onclick="togglePassword('newPassword')">
+                                            <i class="bi bi-eye" id="newPasswordIcon"></i>
+                                        </button>
+                                    </div>
+                                    <div id="passwordStrength" class="mt-2" style="display:none;">
+                                        <div class="progress" style="height:6px;border-radius:3px;">
+                                            <div class="progress-bar" role="progressbar" style="border-radius:3px;"></div>
+                                        </div>
+                                        <small class="strength-text text-muted mt-1 d-block"></small>
+                                    </div>
+                                    <small class="text-muted">รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" style="font-weight:500;color:#333;">ยืนยันรหัสผ่านใหม่ <span style="color:#dc3545;">*</span></label>
+                                    <div class="position-relative">
+                                        <input type="password" id="confirmPassword" class="form-control" style="border:2px solid #e9ecef;border-radius:12px;padding:12px 50px 12px 16px;font-size:1em;transition:border-color 0.3s;" minlength="6" placeholder="ยืนยันรหัสผ่านใหม่">
+                                        <button type="button" class="btn position-absolute" style="right:10px;top:50%;transform:translateY(-50%);border:none;background:none;color:#6c757d;" onclick="togglePassword('confirmPassword')">
+                                            <i class="bi bi-eye" id="confirmPasswordIcon"></i>
+                                        </button>
+                                    </div>
+                                    <div id="passwordMatch" class="mt-1" style="font-size:0.85em;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-column flex-md-row gap-3 mt-4 pt-3">
+                        <button type="submit" class="btn flex-fill" style="padding:15px 30px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:12px;font-size:1.1em;font-weight:500;transition:all 0.3s ease;box-shadow:0 4px 15px rgba(102,126,234,0.4);">
+                            <i class="bi bi-check-circle me-2"></i>บันทึกการเปลี่ยนแปลง
+                        </button>
+                        <button type="button" onclick="resetForm()" class="btn flex-fill" style="padding:15px 30px;background:linear-gradient(135deg,#6c757d,#495057);color:white;border:none;border-radius:12px;font-size:1.1em;font-weight:500;transition:all 0.3s ease;box-shadow:0 4px 15px rgba(108,117,125,0.4);">
+                            <i class="bi bi-arrow-clockwise me-2"></i>รีเซ็ต
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let originalData = {};
+
+        // โหลดข้อมูลผู้ใช้เมื่อเริ่มต้น
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserProfile();
+            setupFormValidation();
+            
+            // Toggle password section
+            const changePasswordEl = document.getElementById('changePassword');
+            if (changePasswordEl) changePasswordEl.addEventListener('change', function() {
+                const passwordSection = document.getElementById('passwordSection');
+                if (this.checked) {
+                    passwordSection.style.display = 'block';
+                } else {
+                    passwordSection.style.display = 'none';
+                    // Clear password fields
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                }
+            });
+        });
+
+        // โหลดข้อมูลผู้ใช้จาก backend
+        async function loadUserProfile() {
+            try {
+                const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+                if (!userId) {
+                    showAlert('กรุณาเข้าสู่ระบบ', 'danger');
+                    setTimeout(() => window.location.href = '/frontend/login.html', 2000);
+                    return;
+                }
+
+                const response = await fetch('../backend/get_user_profile.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ user_id: userId })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const user = result.user;
+                    document.getElementById('username').value = user.username || '';
+                    document.getElementById('email').value = user.email || '';
+                    document.getElementById('firstName').value = user.first_name || '';
+                    document.getElementById('lastName').value = user.last_name || '';
+                    document.getElementById('phone').value = user.phone || '';
+                    document.getElementById('address').value = user.address || '';
+                    
+                    // แสดง credit
+                    const creditElement = document.getElementById('creditAmount');
+                    if (creditElement && user.credit !== undefined) {
+                        creditElement.textContent = `฿${user.formatted_credit || user.credit.toLocaleString('th-TH', {minimumFractionDigits: 2})}`;
+                    }
+
+                    // PSU SSO accounts: hide/disable change password UI
+                    const isSso = (user && (user.is_sso === true || user.is_sso === 1 || user.is_sso === '1'));
+                    const changePasswordContainer = document.getElementById('changePasswordContainer');
+                    const changePasswordCheckbox = document.getElementById('changePassword');
+                    const passwordSection = document.getElementById('passwordSection');
+                    if (isSso) {
+                        if (changePasswordContainer) changePasswordContainer.style.display = 'none';
+                        if (changePasswordCheckbox) {
+                            changePasswordCheckbox.checked = false;
+                            changePasswordCheckbox.disabled = true;
+                        }
+                        if (passwordSection) passwordSection.style.display = 'none';
+
+                        // Defensive: clear and disable password fields
+                        const ids = ['currentPassword', 'newPassword', 'confirmPassword'];
+                        for (const id of ids) {
+                            const el = document.getElementById(id);
+                            if (el) {
+                                el.value = '';
+                                el.disabled = true;
+                            }
+                        }
+                    }
+                    
+                    // เก็บข้อมูลต้นฉบับ
+                    originalData = {
+                        email: user.email || '',
+                        firstName: user.first_name || '',
+                        lastName: user.last_name || '',
+                        phone: user.phone || '',
+                        address: user.address || ''
+                    };
+                } else {
+                    showAlert('ไม่สามารถโหลดข้อมูลผู้ใช้ได้: ' + result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading user profile:', error);
+                showAlert('เกิดข้อผิดพลาดในการโหลดข้อมูล', 'danger');
+            }
+        }
+
+        // บันทึกข้อมูลผู้ใช้
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const changePassword = document.getElementById('changePassword').checked;
+            
+            // Validate form
+            if (changePassword) {
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                    showAlert('กรุณากรอกข้อมูลรหัสผ่านให้ครบถ้วน', 'warning');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    showAlert('รหัสผ่านใหม่และการยืนยันไม่ตรงกัน', 'warning');
+                    return;
+                }
+                
+                if (newPassword.length < 6) {
+                    showAlert('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร', 'warning');
+                    return;
+                }
+
+                // ตรวจสอบความแข็งแกร่งของรหัสผ่าน
+                if (!isPasswordStrong(newPassword)) {
+                    showAlert('รหัสผ่านควรมีทั้งตัวอักษรและตัวเลข เพื่อความปลอดภัย', 'info');
+                }
+            }
+
+            // ตรวจสอบอีเมล
+            const email = document.getElementById('email').value;
+            if (email && !isValidEmail(email)) {
+                showAlert('รูปแบบอีเมลไม่ถูกต้อง', 'warning');
+                return;
+            }
+
+            // ตรวจสอบเบอร์โทร
+            const phone = document.getElementById('phone').value;
+            if (phone && !isValidPhone(phone)) {
+                showAlert('รูปแบบเบอร์โทรศัพท์ไม่ถูกต้อง (ตัวอย่าง: 0812345678)', 'warning');
+                return;
+            }
+
+            const updateData = {
+                user_id: localStorage.getItem('user_id') || sessionStorage.getItem('user_id'),
+                email: document.getElementById('email').value,
+                first_name: document.getElementById('firstName').value,
+                last_name: document.getElementById('lastName').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                change_password: changePassword
+            };
+
+            if (changePassword) {
+                updateData.current_password = document.getElementById('currentPassword').value;
+                updateData.new_password = document.getElementById('newPassword').value;
+            }
+
+            try {
+                const response = await fetch('../backend/update_user_profile.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('บันทึกข้อมูลเรียบร้อยแล้ว', 'success');
+                    
+                    // Reset password form if changed
+                    if (changePassword) {
+                        document.getElementById('changePassword').checked = false;
+                        document.getElementById('passwordSection').style.display = 'none';
+                        document.getElementById('currentPassword').value = '';
+                        document.getElementById('newPassword').value = '';
+                        document.getElementById('confirmPassword').value = '';
+                    }
+                    
+                    // Update original data
+                    originalData = {
+                        email: updateData.email,
+                        firstName: updateData.first_name,
+                        lastName: updateData.last_name,
+                        phone: updateData.phone,
+                        address: updateData.address
+                    };
+                } else {
+                    showAlert('เกิดข้อผิดพลาด: ' + result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showAlert('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'danger');
+            }
+        });
+
+        // รีเซ็ตฟอร์ม
+        function resetForm() {
+            document.getElementById('email').value = originalData.email;
+            document.getElementById('firstName').value = originalData.firstName;
+            document.getElementById('lastName').value = originalData.lastName;
+            document.getElementById('phone').value = originalData.phone;
+            document.getElementById('address').value = originalData.address;
+            
+            document.getElementById('changePassword').checked = false;
+            document.getElementById('passwordSection').style.display = 'none';
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            document.getElementById('passwordMatch').innerHTML = '';
+            
+            showAlert('รีเซ็ตข้อมูลเรียบร้อยแล้ว', 'info');
+        }
+
+        // ย้อนกลับ
+        function goBack() {
+            window.history.back();
+        }
+
+        // ฟังก์ชันแสดง/ซ่อนรหัสผ่าน
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = document.getElementById(fieldId + 'Icon');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                field.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+
+        // ฟังก์ชันตรวจสอบอีเมลแบบ real-time
+        function validateEmail() {
+            const email = document.getElementById('email').value;
+            const emailField = document.getElementById('email');
+            
+            if (email && !isValidEmail(email)) {
+                emailField.classList.add('is-invalid');
+                emailField.classList.remove('is-valid');
+            } else if (email) {
+                emailField.classList.add('is-valid');
+                emailField.classList.remove('is-invalid');
+            } else {
+                emailField.classList.remove('is-valid', 'is-invalid');
+            }
+        }
+
+        // ฟังก์ชันตรวจสอบเบอร์โทรแบบ real-time
+        function validatePhone() {
+            const phone = document.getElementById('phone').value;
+            const phoneField = document.getElementById('phone');
+            
+            if (phone && !isValidPhone(phone)) {
+                phoneField.classList.add('is-invalid');
+                phoneField.classList.remove('is-valid');
+            } else if (phone) {
+                phoneField.classList.add('is-valid');
+                phoneField.classList.remove('is-invalid');
+            } else {
+                phoneField.classList.remove('is-valid', 'is-invalid');
+            }
+        }
+
+        // เพิ่ม event listeners สำหรับการตรวจสอบแบบ real-time
+        document.getElementById('email').addEventListener('input', validateEmail);
+        document.getElementById('phone').addEventListener('input', validatePhone);
+        
+        // ตรวจสอบรหัสผ่านใหม่
+        document.getElementById('newPassword').addEventListener('input', function() {
+            checkPasswordMatch();
+            checkPasswordStrength();
+        });
+        
+        document.getElementById('confirmPassword').addEventListener('input', checkPasswordMatch);
+
+        // ฟังก์ชันตรวจสอบความแข็งแกร่งของรหัสผ่าน
+        function checkPasswordStrength() {
+            const password = document.getElementById('newPassword').value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            
+            if (!password) {
+                strengthDiv.style.display = 'none';
+                return;
+            }
+            
+            strengthDiv.style.display = 'block';
+            const progressBar = strengthDiv.querySelector('.progress-bar');
+            const strengthText = strengthDiv.querySelector('.strength-text');
+            
+            let strength = 0;
+            let feedback = '';
+            
+            if (password.length >= 6) strength += 25;
+            if (password.match(/[a-z]/)) strength += 25;
+            if (password.match(/[A-Z]/)) strength += 25;
+            if (password.match(/[0-9]/)) strength += 25;
+            
+            if (strength === 0) {
+                progressBar.style.width = '0%';
+                progressBar.className = 'progress-bar';
+                feedback = '';
+            } else if (strength <= 25) {
+                progressBar.style.width = '25%';
+                progressBar.className = 'progress-bar bg-danger';
+                feedback = 'รหัสผ่านอ่อนแอ';
+            } else if (strength <= 50) {
+                progressBar.style.width = '50%';
+                progressBar.className = 'progress-bar bg-warning';
+                feedback = 'รหัสผ่านปานกลาง';
+            } else if (strength <= 75) {
+                progressBar.style.width = '75%';
+                progressBar.className = 'progress-bar bg-info';
+                feedback = 'รหัสผ่านดี';
+            } else {
+                progressBar.style.width = '100%';
+                progressBar.className = 'progress-bar bg-success';
+                feedback = 'รหัสผ่านแข็งแกร่ง';
+            }
+            
+            strengthText.textContent = feedback;
+        }
+        function checkPasswordMatch() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const matchDiv = document.getElementById('passwordMatch');
+
+            if (newPassword && confirmPassword) {
+                if (newPassword === confirmPassword) {
+                    matchDiv.innerHTML = '<i class="bi bi-check-circle text-success"></i> <span class="text-success">รหัสผ่านตรงกัน</span>';
+                } else {
+                    matchDiv.innerHTML = '<i class="bi bi-x-circle text-danger"></i> <span class="text-danger">รหัสผ่านไม่ตรงกัน</span>';
+                }
+            } else {
+                matchDiv.innerHTML = '';
+            }
+        }
+
+        // ฟังก์ชันตรวจสอบรูปแบบอีเมล
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // ฟังก์ชันตรวจสอบรูปแบบเบอร์โทร
+        function isValidPhone(phone) {
+            const phoneRegex = /^[0-9]{10}$/;
+            return phoneRegex.test(phone.replace(/[-\s]/g, ''));
+        }
+
+        // ฟังก์ชันตรวจสอบความแข็งแกร่งของรหัสผ่าน
+        function isPasswordStrong(password) {
+            const hasNumber = /\d/.test(password);
+            const hasLetter = /[a-zA-Z]/.test(password);
+            return hasNumber && hasLetter && password.length >= 6;
+        }
+
+        // แสดงข้อความแจ้งเตือน
+        function showAlert(message, type = 'info') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertId = 'alert_' + Date.now();
+            
+            const alertHTML = `
+                <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert" style="border-radius:12px;border:none;box-shadow:0 4px 15px rgba(0,0,0,0.1);">
+                    <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            alertContainer.innerHTML = alertHTML;
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                const alertElement = document.getElementById(alertId);
+                if (alertElement) {
+                    alertElement.remove();
+                }
+            }, 5000);
+        }
+
+        // ตั้งค่า validation สำหรับฟอร์ม
+        function setupFormValidation() {
+            // Add focus/blur effects for form fields
+            const formControls = document.querySelectorAll('.form-control');
+            formControls.forEach(control => {
+                control.addEventListener('focus', function() {
+                    this.style.borderColor = '#667eea';
+                    this.style.boxShadow = '0 0 0 0.2rem rgba(102, 126, 234, 0.25)';
+                });
+                
+                control.addEventListener('blur', function() {
+                    this.style.borderColor = '#e9ecef';
+                    this.style.boxShadow = 'none';
+                });
+            });
+
+            // Password validation
+            document.getElementById('newPassword').addEventListener('input', checkPasswordMatch);
+            document.getElementById('confirmPassword').addEventListener('input', checkPasswordMatch);
+
+            // Email validation
+            document.getElementById('email').addEventListener('blur', function() {
+                const email = this.value;
+                if (email && !isValidEmail(email)) {
+                    this.style.borderColor = '#dc3545';
+                    showAlert('รูปแบบอีเมลไม่ถูกต้อง', 'warning');
+                } else if (email) {
+                    this.style.borderColor = '#28a745';
+                }
+            });
+
+            // Phone validation
+            document.getElementById('phone').addEventListener('blur', function() {
+                const phone = this.value;
+                if (phone && !isValidPhone(phone)) {
+                    this.style.borderColor = '#dc3545';
+                    showAlert('รูปแบบเบอร์โทรศัพท์ไม่ถูกต้อง (ตัวอย่าง: 0812345678)', 'warning');
+                } else if (phone) {
+                    this.style.borderColor = '#28a745';
+                }
+            });
+
+            // Auto-format phone number
+            document.getElementById('phone').addEventListener('input', function() {
+                let value = this.value.replace(/\D/g, ''); // เก็บเฉพาะตัวเลข
+                if (value.length > 10) {
+                    value = value.substring(0, 10);
+                }
+                this.value = value;
+            });
+
+            // Button hover effects
+            const buttons = document.querySelectorAll('button[type="submit"], button[onclick]');
+            buttons.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+                });
+                
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

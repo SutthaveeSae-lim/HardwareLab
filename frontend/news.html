@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข่าวสาร - ระบบจัดการอุปกรณ์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: 
+                linear-gradient(135deg, rgba(30, 60, 114, 0.85) 0%, rgba(42, 82, 152, 0.8) 50%, rgba(30, 60, 114, 0.85) 100%),
+                url('../images/gallery/3rd floor.jpg') center/cover no-repeat fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(30, 60, 114, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.4);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 4px 25px rgba(30, 60, 114, 0.6);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .coe-logo {
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            padding: 8px;
+        }
+
+        .coe-logo:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 1);
+        }
+
+        .coe-logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .coe-logo:hover .coe-logo-img {
+            transform: scale(1.05);
+        }
+
+        .logo {
+            color: #fff;
+            font-size: 1.8em;
+            font-weight: 700;
+            text-decoration: none;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: #fff;
+            height: 54px;
+            line-height: 54px;
+            padding: 0 40px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1.15em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            box-shadow: 0 4px 18px rgba(255, 107, 107, 0.35);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 140px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-section {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 50px;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: 3.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.3em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        /* News Section */
+        .news-section {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 20px;
+            margin-bottom: 50px;
+        }
+
+        .news-title {
+            color: #fff;
+            font-size: 2.5em;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .news-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            background: rgba(30, 60, 114, 0.4);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(30, 60, 114, 0.5);
+        }
+
+        .news-slider {
+            display: flex;
+            transition: transform 0.5s ease;
+            gap: 30px;
+        }
+
+        .news-card {
+            min-width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .news-image {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .news-content {
+            flex: 1;
+        }
+
+        .news-date {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .news-headline {
+            color: #2c3e50;
+            font-size: 1.8em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .news-summary {
+            color: #555;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .read-more-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .read-more-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Navigation Buttons */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.3em;
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 8px 25px rgba(30, 60, 114, 0.6);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-btn.prev {
+            left: -25px;
+        }
+
+        .nav-btn.next {
+            right: -25px;
+        }
+
+        /* News Indicators */
+        .news-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: #fff;
+            transform: scale(1.2);
+        }
+
+        /* Features Section */
+        .features-section {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 20px;
+            margin-bottom: 50px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+        }
+
+        .feature-card {
+            background: rgba(30, 60, 114, 0.5);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 35px;
+            text-align: center;
+            color: #fff;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(30, 60, 114, 0.4);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(30, 60, 114, 0.7);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 50px rgba(30, 60, 114, 0.6);
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .feature-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .feature-description {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .footer {
+            width: 100%;
+            background: rgba(30, 60, 114, 0.85);
+            backdrop-filter: blur(20px);
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            text-align: center;
+            padding: 35px;
+            margin-top: auto;
+            box-shadow: 0 -4px 25px rgba(30, 60, 114, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5em;
+            }
+
+            .news-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .news-image {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .logo-container {
+                gap: 15px;
+            }
+
+            .coe-logo {
+                width: 70px;
+                height: 70px;
+                padding: 6px;
+            }
+
+            .logo {
+                font-size: 1.4em;
+            }
+
+            .login-btn {
+                height: 48px;
+                line-height: 48px;
+                padding: 0 26px;
+                font-size: 1.05em;
+            }
+
+            .main-content {
+                padding-top: 110px;
+            }
+
+            .nav-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-container">
+            <div class="coe-logo">
+                <img src="../images/icons/COE LOGO.jpg" alt="COE Logo" class="coe-logo-img">
+            </div>
+            <a href="#" class="logo">
+                <i class="bi bi-gear-fill"></i> ระบบจัดการอุปกรณ์
+            </a>
+        </div>
+        <a href="/frontend/login.html" class="login-btn">เข้าสู่ระบบ</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1 class="hero-title">ยินดีต้อนรับสู่เว็บไซต์ห้องปฎิบัติการแลปฮาร์ดแวร์คอมพิวเตอร์</h1>
+            <p class="hero-subtitle">COMPUTER HARDWARE LABORATORY WEBSITE</p>
+        </div>
+
+        <!-- News Section -->
+        <div class="news-section">
+            <h2 class="news-title">ข่าวสารและประกาศ</h2>
+            <div class="news-container">
+                <div class="news-slider" id="newsSlider">
+                    <!-- News Card 1 -->
+                    <div class="news-card">
+                        <img src="../backend/uploads/eq_688f4d99b3df60.92608335.jpg" alt="ข่าวสาร 1" class="news-image">
+                        <div class="news-content">
+                            <div class="news-date">3 กันยายน 2025</div>
+                            <h3 class="news-headline">เปิดให้บริการระบบจัดการอุปกรณ์ใหม่</h3>
+                            <p class="news-summary">ระบบจัดการการยืมอุปกรณ์แบบออนไลน์ที่ทันสมัย พร้อมให้บริการแล้ว! สามารถยืมอุปกรณ์ต่างๆ ได้อย่างสะดวกและรวดเร็วผ่านเว็บไซต์</p>
+                            <button class="read-more-btn">อ่านเพิ่มเติม</button>
+                        </div>
+                    </div>
+
+                    <!-- News Card 2 -->
+                    <div class="news-card">
+                        <img src="../backend/uploads/eq_688f4dcc82b8c3.97558318.jpg" alt="ข่าวสาร 2" class="news-image">
+                        <div class="news-content">
+                            <div class="news-date">1 กันยายน 2025</div>
+                            <h3 class="news-headline">อุปกรณ์ใหม่เข้าระบบแล้ว</h3>
+                            <p class="news-summary">เพิ่มอุปกรณ์หลากหลายประเภทเข้าสู่ระบบ พร้อมให้ยืมใช้งาน รวมถึงอุปกรณ์เทคโนโลยี อุปกรณ์การศึกษา และอุปกรณ์อื่นๆ</p>
+                            <button class="read-more-btn">อ่านเพิ่มเติม</button>
+                        </div>
+                    </div>
+
+                    <!-- News Card 3 -->
+                    <div class="news-card">
+                        <img src="../backend/uploads/eq_688f56f22cbae_31a47bac-8c55-448f-9b54-b0db226e5e3a.jpg" alt="ข่าวสาร 3" class="news-image">
+                        <div class="news-content">
+                            <div class="news-date">30 สิงหาคม 2025</div>
+                            <h3 class="news-headline">ปรับปรุงระบบเพื่อประสิทธิภาพที่ดีขึ้น</h3>
+                            <p class="news-summary">อัพเกรดระบบให้มีประสิทธิภาพสูงขึ้น เร็วขึ้น และใช้งานง่ายขึ้น พร้อมเพิ่มฟีเจอร์ใหม่ๆ เพื่อความสะดวกของผู้ใช้งาน</p>
+                            <button class="read-more-btn">อ่านเพิ่มเติม</button>
+                        </div>
+                    </div>
+
+                    <!-- News Card 4 -->
+                    <div class="news-card">
+                        <img src="../backend/uploads/eq_688f57141e268_ความรู้เบื้องต้นการวิเคราะข้อมูลบนสสื่อสังคมออนไลน์.png" alt="ข่าวสาร 4" class="news-image">
+                        <div class="news-content">
+                            <div class="news-date">28 สิงหาคม 2025</div>
+                            <h3 class="news-headline">คู่มือการใช้งานระบบ</h3>
+                            <p class="news-summary">เผยแพร่คู่มือการใช้งานระบบฉบับสมบูรณ์ พร้อมวิดีโอสาธิตการใช้งาน เพื่อให้ผู้ใช้สามารถใช้งานระบบได้อย่างเต็มประสิทธิภาพ</p>
+                            <button class="read-more-btn">อ่านเพิ่มเติม</button>
+                        </div>
+                    </div>
+
+                    <!-- News Card 5 -->
+                    <div class="news-card">
+                        <img src="../backend/uploads/eq_688f57fd98ab2_calendar_with_text.png" alt="ข่าวสาร 5" class="news-image">
+                        <div class="news-content">
+                            <div class="news-date">25 สิงหาคม 2025</div>
+                            <h3 class="news-headline">กำหนดการบำรุงรักษาระบบ</h3>
+                            <p class="news-summary">แจ้งกำหนดการบำรุงรักษาระบบประจำเดือน เพื่อให้ระบบทำงานได้อย่างมีประสิทธิภาพและมีความเสถียร โปรดติดตามประกาศ</p>
+                            <button class="read-more-btn">อ่านเพิ่มเติม</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <button class="nav-btn prev" id="prevBtn">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button class="nav-btn next" id="nextBtn">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <!-- Indicators -->
+                <div class="news-indicators" id="indicators"></div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-book"></i>
+                    </div>
+                    <h3 class="feature-title">อุปกรณ์การศึกษา</h3>
+                    <p class="feature-description">อุปกรณ์สำหรับการเรียนการสอน เช่น Breadboard Arduino PCB Sensor และ อื่นๆ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>&copy; 2025 ระบบจัดการอุปกรณ์. สงวนลิขสิทธิ์.</p>
+    </div>
+
+    <script>
+        // News Slider Functionality (supports dynamic re-render)
+        let currentSlide = 0;
+        let slides = [];
+        let totalSlides = 0;
+        let autoSlideTimer = null;
+
+        const slider = document.getElementById('newsSlider');
+        const indicatorsContainer = document.getElementById('indicators');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+
+        function normalizeImagePath(image) {
+            const img = (image || '').toString().trim();
+            if (!img) return '../images/default-news.jpg';
+
+            // Absolute URL
+            if (/^https?:\/\//i.test(img)) return img;
+
+            // Already has a path
+            if (img.startsWith('/') || img.startsWith('../') || img.startsWith('./')) return img;
+
+            // Assume it's a filename in backend/uploads
+            return `../backend/uploads/${img}`;
+        }
+
+        function withCacheBust(url, version) {
+            const v = (version || '').toString();
+            if (!v) return url;
+            const sep = url.includes('?') ? '&' : '?';
+            return `${url}${sep}v=${encodeURIComponent(v)}`;
+        }
+
+        function bindReadMoreButtons() {
+            document.querySelectorAll('.read-more-btn').forEach(btn => {
+                btn.addEventListener('click', () => alert('ฟีเจอร์นี้จะพัฒนาในอนาคต'));
+            });
+        }
+
+        function buildIndicators() {
+            if (!indicatorsContainer) return;
+            indicatorsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const indicator = document.createElement('div');
+                indicator.className = 'indicator' + (i === currentSlide ? ' active' : '');
+                indicator.addEventListener('click', () => goToSlide(i));
+                indicatorsContainer.appendChild(indicator);
+            }
+        }
+
+        function updateSlider() {
+            if (!slider) return;
+            if (totalSlides <= 0) return;
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            document.querySelectorAll('.indicator').forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        function goToSlide(index) {
+            if (totalSlides <= 0) return;
+            currentSlide = Math.max(0, Math.min(index, totalSlides - 1));
+            updateSlider();
+        }
+
+        function nextSlide() {
+            if (totalSlides <= 1) return;
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateSlider();
+        }
+
+        function prevSlide() {
+            if (totalSlides <= 1) return;
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateSlider();
+        }
+
+        function startAutoSlide() {
+            stopAutoSlide();
+            if (totalSlides <= 1) return;
+            autoSlideTimer = setInterval(nextSlide, 5000);
+        }
+
+        function stopAutoSlide() {
+            if (autoSlideTimer) {
+                clearInterval(autoSlideTimer);
+                autoSlideTimer = null;
+            }
+        }
+
+        function rebuildState() {
+            slides = Array.from(document.querySelectorAll('.news-card'));
+            totalSlides = slides.length;
+            currentSlide = 0;
+            buildIndicators();
+            updateSlider();
+            startAutoSlide();
+            bindReadMoreButtons();
+        }
+
+        function renderNewsSlider(newsData) {
+            if (!slider) return;
+            slider.innerHTML = '';
+
+            (newsData || []).forEach(news => {
+                const newsCard = document.createElement('div');
+                newsCard.className = 'news-card';
+
+                const dateObj = new Date(news.date);
+                const formattedDate = isNaN(dateObj.getTime())
+                    ? (news.date || '')
+                    : dateObj.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+                const version = news.image_updated_at || news.updated_at || news.date || '';
+                const imgSrc = withCacheBust(normalizeImagePath(news.image), version);
+
+                newsCard.innerHTML = `
+                    <img src="${imgSrc}" alt="${news.title || ''}" class="news-image" onerror="this.src='../images/default-news.jpg'">
+                    <div class="news-content">
+                        <div class="news-date">${formattedDate}</div>
+                        <h3 class="news-headline">${news.title || ''}</h3>
+                        <p class="news-summary">${news.summary || ''}</p>
+                        <button class="read-more-btn">อ่านเพิ่มเติม</button>
+                    </div>
+                `;
+
+                slider.appendChild(newsCard);
+            });
+
+            rebuildState();
+        }
+
+        function loadNewsFromStorageAndRender() {
+            try {
+                const savedNews = localStorage.getItem('newsData');
+                if (!savedNews) return false;
+                const newsData = JSON.parse(savedNews);
+                if (!Array.isArray(newsData) || newsData.length === 0) return false;
+                renderNewsSlider(newsData);
+                return true;
+            } catch (e) {
+                console.error('❌ Error loading news from localStorage:', e);
+                return false;
+            }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', function() {
+            const loaded = loadNewsFromStorageAndRender();
+            if (!loaded) {
+                rebuildState(); // use hardcoded HTML
+            }
+        });
+
+        // Buttons
+        if (nextBtn) nextBtn.addEventListener('click', nextSlide);
+        if (prevBtn) prevBtn.addEventListener('click', prevSlide);
+
+        // Touch/Swipe support
+        let startX = 0;
+        let endX = 0;
+        if (slider) {
+            slider.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; });
+            slider.addEventListener('touchend', (e) => {
+                endX = e.changedTouches[0].clientX;
+                const threshold = 50;
+                const diff = startX - endX;
+                if (Math.abs(diff) > threshold) {
+                    if (diff > 0) nextSlide();
+                    else prevSlide();
+                }
+            });
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') prevSlide();
+            else if (e.key === 'ArrowRight') nextSlide();
+        });
+
+        // Refresh when news is updated from another tab
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'newsData') {
+                loadNewsFromStorageAndRender();
+            }
+        });
+
+        // Refresh when user returns to the tab
+        window.addEventListener('focus', function() {
+            loadNewsFromStorageAndRender();
+        });
+    </script>
+</body>
+</html>

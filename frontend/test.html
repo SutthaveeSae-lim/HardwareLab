@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ทดสอบ API</title>
+</head>
+<body>
+    <h1>ทดสอบ API Backend</h1>
+    <button onclick="testAPI()">ทดสอบ API</button>
+    <button onclick="setLogin()">ตั้งค่า Login</button>
+    <button onclick="checkLogin()">เช็ค Login</button>
+    <div id="result"></div>
+
+    <script>
+        function setLogin() {
+            localStorage.setItem('user_id', '3');
+            localStorage.setItem('username', 'KQ108');
+            alert('ตั้งค่า login แล้ว');
+        }
+
+        function checkLogin() {
+            const userId = localStorage.getItem('user_id');
+            const username = localStorage.getItem('username');
+            document.getElementById('result').innerHTML = `
+                <p>User ID: ${userId}</p>
+                <p>Username: ${username}</p>
+            `;
+        }
+
+        async function testAPI() {
+            try {
+                const response = await fetch('../backend/index.php');
+                const text = await response.text();
+                console.log('Response:', text);
+                const data = JSON.parse(text);
+                document.getElementById('result').innerHTML = `
+                    <h3>ข้อมูลจาก API:</h3>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<p style="color:red">Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

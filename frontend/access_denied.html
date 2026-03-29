@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การเข้าถึงถูกจำกัด</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .access-denied-card {
+            max-width: 500px;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card access-denied-card">
+                    <div class="card-body text-center p-5">
+                        <i class="bi bi-shield-exclamation text-warning" style="font-size: 4rem;"></i>
+                        <h3 class="card-title mt-3 mb-4">การเข้าถึงถูกจำกัด</h3>
+                        <p class="card-text text-muted mb-4">
+                            หน้านี้สำหรับผู้ดูแลระบบ (Admin) เท่านั้น<br>
+                            คุณไม่มีสิทธิ์เข้าถึงเนื้อหาในส่วนนี้
+                        </p>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a href="index.html" class="btn btn-primary">
+                                <i class="bi bi-house-fill me-2"></i>
+                                กลับหน้าหลัก
+                            </a>
+                            <a href="/frontend/login.html" class="btn btn-outline-secondary">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>
+                                เข้าสู่ระบบใหม่
+                            </a>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-muted">
+                            <small>
+                                <i class="bi bi-info-circle me-1"></i>
+                                หากคุณเป็น Admin และพบข้อความนี้ กรุณาติดต่อผู้ดูแลระบบ
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

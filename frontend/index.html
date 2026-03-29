@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>วิธีการใช้งาน - ระบบยืม-คืนอุปกรณ์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* KHANTHEP Header Styles */
+        .khanthep-header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 50%, #1e3a8a 100%);
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 2000;
+            padding: 10px 0;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            /* Allow flex children (title) to shrink instead of overflowing into nav */
+            min-width: 0;
+            overflow: hidden;
+            flex-wrap: nowrap;
+        }
+        
+        .header-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background: white;
+            padding: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+        
+        .site-title {
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            line-height: 1.2;
+            /* Prevent title overflow from affecting navbar/toggler alignment */
+            min-width: 0;
+            /* Prevent global css/style.css h1 rules from changing header layout */
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1 1 auto;
+        }
+        
+        .khanthep-header .nav-link {
+            color: white !important;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .khanthep-header .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* Navbar layout adjustments */
+        .navbar-collapse {
+            justify-content: space-between !important;
+        }
+
+        /* Ensure toggler stays pinned to the right (even if other CSS changes navbar defaults) */
+        .khanthep-header .navbar {
+            width: 100%;
+        }
+
+        .khanthep-header .navbar-toggler {
+            margin-left: auto;
+        }
+        
+        .navbar-nav {
+            margin-right: 0 !important;
+        }
+        
+        .user-actions {
+            gap: 8px !important;
+            margin-left: auto;
+        }
+        
+        .user-actions .btn {
+            font-size: 0.85rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            padding: 6px 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        .user-actions .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+        
+        .user-actions .btn i {
+            font-size: 0.9rem;
+        }
+        
+        /* Custom button colors */
+        .btn-logout {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%) !important;
+            border: 1px solid rgba(255,255,255,0.3) !important;
+        }
+        
+        .btn-edit-profile {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border: 1px solid rgba(255,255,255,0.3) !important;
+        }
+        
+        /* Improved notification badge */
+        .notification-badge {
+            min-width: 18px;
+            height: 18px;
+            font-size: 0.6rem !important;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .user-actions .btn span {
+                display: none !important;
+            }
+            .user-actions .btn {
+                padding: 6px 8px;
+            }
+            .user-actions {
+                margin-right: 10px;
+            }
+
+            /* Mobile hamburger menu: make links + actions larger and easier to tap */
+            .navbar-collapse {
+                padding-top: 12px;
+            }
+
+            .navbar-nav .nav-link {
+                padding: 12px 14px;
+                font-size: 1.05rem;
+                border-radius: 12px;
+            }
+
+            .navbar-collapse .user-actions {
+                width: 100%;
+                margin: 12px 0 6px 0;
+                padding-top: 12px;
+                border-top: 1px solid rgba(255,255,255,0.18);
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px !important;
+            }
+
+            .navbar-collapse .user-actions .btn {
+                width: 100%;
+                min-height: 48px;
+                border-radius: 14px;
+                padding: 12px 14px !important;
+                font-size: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .navbar-collapse .user-actions .btn i {
+                margin: 0 !important;
+            }
+
+            /* Mobile: make notification bell match other buttons (size + full width) */
+            .navbar-collapse .user-actions .notification-bell {
+                width: 100%;
+                display: flex;
+            }
+
+            .navbar-collapse .user-actions .btn-notification {
+                width: 100%;
+                min-height: 48px;
+                padding: 12px 14px !important;
+                font-size: 1rem !important;
+                border-radius: 14px !important;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                gap: 10px;
+            }
+
+            /* In the hamburger menu, show labels next to icons */
+            .navbar-collapse .user-actions .btn span {
+                display: inline !important;
+            }
+
+            /* Mobile ordering: show notification bell above Admin Panel */
+            .navbar-collapse .user-actions .notification-bell {
+                order: 1;
+            }
+
+            .navbar-collapse .user-actions #adminLink {
+                order: 2;
+            }
+
+            .navbar-collapse .user-actions .btn-edit-profile {
+                order: 3;
+            }
+
+            .navbar-collapse .user-actions .btn-logout {
+                order: 4;
+            }
+
+            /* Logout: keep it very obvious and easy to hit */
+            .navbar-collapse .user-actions .btn-logout {
+                justify-content: center;
+                font-weight: 600;
+            }
+        }
+        
+        @media (min-width: 993px) {
+            .user-actions {
+                margin-right: 20px;
+            }
+        }
+
+        
+        .navbar-toggler {
+            border-color: rgba(255,255,255,0.3);
+            position: relative;
+            z-index: 2101;
+            pointer-events: auto;
+        }
+
+        /* Keep toggler aligned to the right on small screens (match Borrow.html) */
+        .khanthep-header .navbar {
+            justify-content: flex-end;
+        }
+        
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='m4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+        
+        /* Body adjustments for fixed header */
+        body {
+            margin: 0;
+            /* Override frontend/css/style.css body padding for page chrome consistency */
+            padding: 0 !important;
+            padding-top: 70px !important;
+        }
+        
+        /* Logo placeholder if image doesn't exist */
+        .header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            color: #2563eb;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .site-title {
+                font-size: 1rem;
+                max-width: 200px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .header-logo {
+                width: 40px;
+                height: 40px;
+                font-size: 10px;
+            }
+            .logo-section {
+                gap: 10px !important;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .site-title {
+                font-size: 0.9rem;
+                max-width: 160px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            /* Ensure left header column can't overlap the nav/toggler */
+            .khanthep-header .row > .col-6:first-child {
+                overflow: hidden;
+            }
+        }
+        
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .btn-notification {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border: 1px solid rgba(255,255,255,0.3) !important;
+            color: white !important;
+            transition: all 0.3s ease !important;
+            position: relative !important;
+        }
+        
+        .btn-notification:hover {
+            transform: translateY(-2px) scale(1.05) !important;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5) !important;
+            animation: bellShake 0.5s ease-in-out !important;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+            color: white;
+            border-radius: 50%;
+            padding: 4px 7px;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 20px;
+            height: 20px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-shadow: 0 3px 12px rgba(255, 71, 87, 0.5);
+            animation: badgePulse 2s infinite;
+            z-index: 10;
+        }
+        
+        @keyframes badgePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .notification-badge.show {
+            display: flex !important;
+        }
+        
+        @keyframes bellShake {
+            0%, 50%, 100% { transform: translateY(-2px) scale(1.05) rotate(0deg); }
+            10%, 30% { transform: translateY(-2px) scale(1.05) rotate(-5deg); }
+            20%, 40% { transform: translateY(-2px) scale(1.05) rotate(5deg); }
+        }
+        
+        .notification-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 380px;
+            max-height: 500px;
+            background: #ffffff;
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+            overflow: hidden;
+            display: none;
+            z-index: 2001;
+            margin-top: 10px;
+        }
+        
+        .notification-dropdown.show {
+            display: block;
+            animation: dropdownFadeIn 0.3s ease-out;
+        }
+        
+        @keyframes dropdownFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .notification-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .notification-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #ffffff;
+            margin-bottom: 2px;
+        }
+        
+        .notification-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-item.unread {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 4px solid #ffc107;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.2);
+        }
+        
+        /* สไตล์สำหรับการแจ้งเตือนประเภทต่างๆ */
+        .notification-item[data-type="success"] {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left: 4px solid #28a745;
+        }
+        
+        .notification-item[data-type="danger"] {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-left: 4px solid #dc3545;
+        }
+        
+        .notification-item[data-type="info"] {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            border-left: 4px solid #17a2b8;
+        }
+        
+        .notification-item[data-type="warning"] {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 4px solid #ffc107;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .notification-icon.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff8f00 100%);
+        }
+        
+        .notification-icon.success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .notification-icon.danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+        
+        .notification-message {
+            color: #444444;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+        
+        .notification-time {
+            color: #666666;
+            font-size: 0.75rem;
+        }
+        
+        .notification-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: #666666;
+            background: #f8f9fa;
+        }
+        
+        .notification-empty i {
+            font-size: 48px;
+            color: #adb5bd;
+            margin-bottom: 15px;
+        }
+        
+        /* Popup Notification Styles */
+        .notification-popup {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            width: 350px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 3000;
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .notification-popup.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification-popup-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 13px 13px 0 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .notification-popup-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+        
+        .notification-popup-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .notification-popup-body {
+            padding: 15px;
+        }
+        
+        .notification-popup-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .notification-popup-item.success {
+            border-left-color: #28a745;
+            background: rgba(40, 167, 69, 0.05);
+        }
+        
+        .notification-popup-item.danger {
+            border-left-color: #dc3545;
+            background: rgba(220, 53, 69, 0.05);
+        }
+        
+        .notification-popup-item.warning {
+            border-left-color: #ffc107;
+            background: rgba(255, 193, 7, 0.05);
+        }
+        
+        .notification-popup-title {
+            font-weight: 600;
+            color: #1a1a1a;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        
+        .notification-popup-message {
+            color: #444444;
+            font-size: 0.8rem;
+            line-height: 1.3;
+        }
+        
+        @media (max-width: 480px) {
+            .notification-dropdown {
+                width: calc(100vw - 30px);
+                right: -20px;
+            }
+            
+            .notification-popup {
+                width: calc(100vw - 40px);
+                right: 20px;
+                left: 20px;
+            }
+        }
+        
+        /* Priority Level 2: Main Hero Section (Primary Message) */
+        .hero-section {
+            z-index: 100;
+            position: relative;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #60a5fa 100%);
+            color: white;
+            padding: 25px 0 20px 0;
+            margin-top: 0;
+            box-shadow: 0 10px 40px rgba(30, 58, 138, 0.4);
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(96, 165, 250, 0.1) 100%);
+            backdrop-filter: blur(20px);
+        }
+        
+        .hero-section .container {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero-section h1 {
+            font-size: 2.8rem !important;
+            font-weight: 700 !important;
+            margin-bottom: 1.5rem !important;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .hero-section .lead {
+            font-size: 1.1rem !important;
+            font-weight: 400 !important;
+            opacity: 0.95;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.2);
+        }
+        
+        /* Hero section custom styles */
+        .hero-title {
+            font-size: 1.5rem !important;
+            font-weight: 700 !important;
+            margin-bottom: 0.5rem !important;
+            color: #1e293b !important; 
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0,0,0,0.2) !important; 
+            text-align: center;
+            line-height: 1.2;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: inline-block;
+        }
+        
+        .hero-description {
+            font-size: 0.85rem !important;
+            margin-bottom: 0.5rem !important;
+            color: #0f172a !important; 
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.7) !important; 
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.85) 100%); 
+            padding: 6px 12px; 
+            border-radius: 6px; 
+            backdrop-filter: blur(15px);
+            display: inline-block;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            border: 1px solid rgba(30, 58, 138, 0.2);
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .hero-subtitle {
+            font-size: 0.9rem !important;
+            margin-bottom: 0 !important;
+            color: #475569 !important; 
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8) !important; 
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(241, 245, 249, 0.8) 100%); 
+            padding: 8px 16px; 
+            border-radius: 8px; 
+            backdrop-filter: blur(10px);
+            display: inline-block;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(71, 85, 105, 0.2);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            margin-top: 0.3rem;
+        }
+        
+        .hero-icon {
+            background: linear-gradient(135deg, rgba(147, 197, 253, 0.25) 0%, rgba(59, 130, 246, 0.25) 100%); 
+            width: 70px; 
+            height: 70px; 
+            font-size: 32px; 
+            margin: 0 auto 0.8rem auto;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            border: 2px solid rgba(147, 197, 253, 0.4);
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 24px rgba(30, 58, 138, 0.25), 0 2px 8px rgba(59, 130, 246, 0.15);
+        }
+        
+        .hero-icon:hover {
+            transform: scale(1.03) rotate(2deg);
+            background: linear-gradient(135deg, rgba(147, 197, 253, 0.4) 0%, rgba(59, 130, 246, 0.4) 100%);
+            box-shadow: 0 8px 28px rgba(30, 58, 138, 0.35), 0 4px 15px rgba(59, 130, 246, 0.25);
+            border-color: rgba(147, 197, 253, 0.6);
+        }
+        
+        /* Priority Level 3: Critical Rules Section (Legal/Important Info) */
+        .rules-section {
+            background: linear-gradient(135deg, #fff8dc 0%, #f0f8ff 100%);
+            border-radius: 20px;
+            padding: 50px 40px;
+            margin: -40px auto 50px auto;
+            border: 3px solid rgba(255, 193, 7, 0.3);
+            box-shadow: 0 15px 50px rgba(255, 193, 7, 0.2);
+            position: relative;
+            z-index: 90;
+            max-width: 95%;
+        }
+        
+        .rules-section h3 {
+            font-size: 2.2rem !important;
+            font-weight: 700 !important;
+            color: #d63384 !important;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 0 2px 5px rgba(214, 51, 132, 0.2);
+        }
+        
+        /* Priority Level 4: Action Steps (User Journey) */
+        .container { 
+            margin-top: 20px;
+            position: relative;
+            z-index: 80;
+        }
+        
+        .step-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.5);
+            overflow: hidden;
+        }
+        
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .step-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            background: rgba(255,255,255,1);
+        }
+        /* Priority Level 5: Step Navigation Elements */
+        .step-number {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255,255,255,0.9);
+            transition: all 0.3s ease;
+        }
+        
+        .step-number:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+        
+        .step-card h5 {
+            font-size: 1.3rem !important;
+            font-weight: 600 !important;
+            color: #2c3e50 !important;
+            margin-bottom: 1rem !important;
+        }
+        
+        .step-card p {
+            font-size: 1rem !important;
+            color: #6c757d !important;
+            line-height: 1.6;
+        }
+        
+        .step-card .btn {
+            font-weight: 600 !important;
+            padding: 10px 20px !important;
+            border-radius: 12px !important;
+            font-size: 0.95rem !important;
+            transition: all 0.3s ease !important;
+            text-transform: none !important;
+        }
+        
+        /* Priority Level 6: Feature Icons (Supporting Information) */
+        .feature-icon {
+            width: 90px;
+            height: 90px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            margin: 0 auto 25px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .feature-icon:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        /* Priority Level 7: Secondary Information Sections */
+        .quick-start {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 10px 30px rgba(252, 182, 159, 0.3);
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 70;
+        }
+        
+        .quick-start h3 {
+            font-size: 1.8rem !important;
+            font-weight: 600 !important;
+            color: #8b4513 !important;
+            margin-bottom: 1.5rem;
+        }
+        
+        .admin-guide {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 10px 30px rgba(168, 237, 234, 0.3);
+            border: 1px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 70;
+        }
+        
+        .admin-guide h3 {
+            font-size: 1.8rem !important;
+            font-weight: 600 !important;
+            color: #0f4c75 !important;
+            margin-bottom: 1.5rem;
+        }
+        
+        .admin-guide h5 {
+            font-size: 1.2rem !important;
+            font-weight: 600 !important;
+            color: #2c3e50 !important;
+            margin-bottom: 1rem;
+        }
+        
+        .admin-guide .btn {
+            font-weight: 600 !important;
+            padding: 12px 24px !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 15px rgba(0,123,255,0.3) !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .admin-guide .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,123,255,0.4) !important;
+        }
+        
+        /* Priority Level 8: Features Section (Lowest Priority - Marketing Content) */
+        .features-section {
+            position: relative;
+            z-index: 60;
+            padding: 60px 0;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin: 40px 0;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .features-section h2 {
+            font-size: 2.2rem !important;
+            font-weight: 600 !important;
+            color: #2c3e50 !important;
+            margin-bottom: 3rem !important;
+        }
+        
+        .features-section h5 {
+            font-size: 1.3rem !important;
+            font-weight: 600 !important;
+            color: #2c3e50 !important;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .features-section p {
+            font-size: 1rem !important;
+            color: #6c757d !important;
+            line-height: 1.6;
+        }
+        
+        /* Responsive Design Adjustments */
+        @media (max-width: 768px) {
+            .hero-section { 
+                background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #60a5fa 100%);
+                box-shadow: 0 8px 32px rgba(30, 58, 138, 0.4);
+                padding: 20px 0 15px 0;
+            }
+            .hero-section h1 { font-size: 2rem !important; }
+            .hero-section .lead { font-size: 1rem !important; }
+            .hero-title { 
+                font-size: 1.3rem !important;
+                color: #1e293b !important;
+                text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8) !important;
+                background: rgba(255, 255, 255, 0.9);
+                padding: 5px 12px;
+                border-radius: 6px;
+                border: 2px solid rgba(30, 58, 138, 0.2);
+            }
+            .hero-description { 
+                font-size: 0.75rem !important; 
+                padding: 5px 10px;
+                color: #0f172a !important;
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(248, 250, 252, 0.8) 100%);
+                border: 1px solid rgba(30, 58, 138, 0.2);
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+                text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7) !important;
+            }
+            .hero-subtitle { 
+                font-size: 0.8rem !important; 
+                padding: 6px 12px;
+                color: #475569 !important;
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(241, 245, 249, 0.75) 100%);
+                border: 1px solid rgba(71, 85, 105, 0.2);
+                box-shadow: 0 1px 8px rgba(0, 0, 0, 0.03);
+                text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+            }
+            .hero-icon { 
+                width: 60px; 
+                height: 60px; 
+                font-size: 26px;
+                background: linear-gradient(135deg, rgba(147, 197, 253, 0.3) 0%, rgba(59, 130, 246, 0.3) 100%);
+                border: 2px solid rgba(147, 197, 253, 0.5);
+                box-shadow: 0 6px 20px rgba(30, 58, 138, 0.2);
+                margin-bottom: 0.6rem;
+            }
+            .rules-section { padding: 30px 20px; margin: -20px 10px 30px 10px; }
+            .rules-section h3 { font-size: 1.8rem !important; }
+            .rule-card { padding: 20px; }
+            .rule-icon { width: 50px; height: 50px; font-size: 20px; margin-right: 15px; }
+            .step-number { width: 60px; height: 60px; font-size: 24px; }
+            .feature-icon { width: 80px; height: 80px; font-size: 36px; }
+        }
+        
+        @media (max-width: 576px) {
+            .hero-section { 
+                padding: 15px 0 12px 0;
+                background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #60a5fa 100%);
+            }
+            .hero-section h1 { font-size: 1.8rem !important; }
+            .hero-title { 
+                font-size: 1.1rem !important;
+                color: #1e293b !important;
+                text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+                background: rgba(255, 255, 255, 0.9);
+                padding: 4px 8px;
+                border-radius: 5px;
+                border: 1px solid rgba(30, 58, 138, 0.2);
+            }
+            .hero-description { 
+                font-size: 0.7rem !important; 
+                padding: 4px 8px;
+                color: #0f172a !important;
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(248, 250, 252, 0.8) 100%);
+                border: 1px solid rgba(30, 58, 138, 0.2);
+                box-shadow: 0 1px 8px rgba(0, 0, 0, 0.03);
+                text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7) !important;
+            }
+            .hero-subtitle { 
+                font-size: 0.7rem !important; 
+                padding: 4px 8px;
+                color: #475569 !important;
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(241, 245, 249, 0.75) 100%);
+                border: 1px solid rgba(71, 85, 105, 0.15);
+                box-shadow: 0 1px 6px rgba(0, 0, 0, 0.02);
+                text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+            }
+            .hero-icon { 
+                width: 50px; 
+                height: 50px; 
+                font-size: 22px;
+                background: linear-gradient(135deg, rgba(147, 197, 253, 0.3) 0%, rgba(59, 130, 246, 0.3) 100%);
+                border: 2px solid rgba(147, 197, 253, 0.5);
+                box-shadow: 0 4px 16px rgba(30, 58, 138, 0.2);
+                margin-bottom: 0.5rem;
+            }
+            .rules-section { padding: 25px 15px; }
+            .rule-card { padding: 15px; }
+            .rule-icon { float: none; margin: 0 auto 15px auto; }
+            .rule-content { text-align: center; padding-left: 0; }
+        }
+        
+        .rules-section {
+            background: linear-gradient(135deg, #fff5ee 0%, #f0f8ff 100%);
+            border-radius: 15px;
+            padding: 40px 30px;
+            margin: 30px 0;
+            border: 2px solid rgba(255, 193, 7, 0.2);
+        }
+        /* Priority Level 3b: Individual Rule Cards (Critical Information) */
+        .rule-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+            border-left: 5px solid transparent;
+            border: 1px solid rgba(255,255,255,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rule-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #007bff, #0056b3);
+            transition: width 0.3s ease;
+        }
+        
+        .rule-card:hover::before {
+            width: 8px;
+        }
+        
+        .rule-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.18);
+            background: rgba(255,255,255,1);
+        }
+        
+        /* Priority-based coloring for different rule types */
+        .rule-card:nth-child(1)::before { background: linear-gradient(180deg, #007bff, #0056b3); } /* Info */
+        .rule-card:nth-child(2)::before { background: linear-gradient(180deg, #ffc107, #e0a800); } /* Warning */  
+        .rule-card:nth-child(3)::before { background: linear-gradient(180deg, #dc3545, #c82333); } /* Danger */
+        .rule-card:nth-child(4)::before { background: linear-gradient(180deg, #28a745, #1e7e34); } /* Success */
+        .rule-card:nth-child(5)::before { background: linear-gradient(180deg, #dc3545, #bd2130); } /* Critical */
+        .rule-card:nth-child(6)::before { background: linear-gradient(180deg, #fd7e14, #e8590c); } /* Important */
+        .rule-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-bottom: 20px;
+            float: left;
+            margin-right: 20px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.9);
+        }
+        
+        .rule-icon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .rule-content {
+            overflow: hidden;
+            padding-left: 5px;
+        }
+        
+        .rule-content h5 {
+            margin-bottom: 12px;
+            font-size: 1.2rem !important;
+            font-weight: 600 !important;
+            color: #2c3e50 !important;
+            line-height: 1.3;
+        }
+        
+        .rule-content p {
+            font-size: 1rem !important;
+            line-height: 1.6;
+            color: #495057 !important;
+            margin-bottom: 8px;
+        }
+        
+        .rule-content p.text-muted {
+            font-size: 0.9rem !important;
+            color: #6c757d !important;
+            font-style: italic;
+        }
+        
+        .rule-content strong {
+            color: #dc3545 !important;
+            font-weight: 600;
+        }
+
+        /* Admin Panel: hide by default; show only when server confirms admin */
+        #adminLink { display: none !important; }
+        body.is-admin #adminLink { display: inline-flex !important; }
+    </style>
+</head>
+<body>
+    <!-- KHANTHEP Header Design -->
+    <header class="khanthep-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- Logo Section -->
+                <div class="col-md-3 col-6">
+                    <div class="logo-section d-flex align-items-center">
+                        <div class="header-logo">CHL</div>
+                        <h1 class="site-title">Computer Hardware Laboratory</h1>
+                    </div>
+                </div>
+                
+                <!-- Navigation Menu -->
+                <div class="col-md-9 col-6">
+                    <nav class="navbar navbar-expand-lg">
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#khanthepNav">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        
+                        <div class="collapse navbar-collapse" id="khanthepNav">
+                            <ul class="navbar-nav me-3">
+                                <li class="nav-item">
+                                    <a href="index.html" class="nav-link">วิธีการใช้งาน</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="cart.html" class="nav-link">รายการอุปกรณ์</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="Borrow.html" class="nav-link">สถานะคำขอ</a>
+                                </li>
+                            </ul>
+                            
+                            <!-- User Actions -->
+                            <div class="user-actions d-flex align-items-center gap-2">
+                                <!-- Admin Panel Button -->
+                                <a href="admin.html" class="btn btn-sm btn-outline-light d-flex align-items-center" id="adminLink" style="display: none;">
+                                    <i class="bi bi-gear-fill me-1"></i>
+                                    <span class="d-none d-lg-inline">Admin Panel</span>
+                                </a>
+                                
+                                <!-- Notification Bell -->
+                                <div class="notification-bell position-relative">
+                                    <button onclick="toggleNotifications()" class="btn btn-sm btn-outline-light btn-notification position-relative">
+                                        <i class="bi bi-bell-fill"></i>
+                                        <span class="notification-badge position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationCount" style="font-size: 0.6rem;">0</span>
+                                    </button>
+                                    
+                                    <div class="notification-dropdown" id="notificationDropdown">
+                                        <div class="notification-header">
+                                            <i class="bi bi-bell me-2"></i>การแจ้งเตือน
+                                        </div>
+                                        <div class="notification-list" id="notificationList">
+                                            <div class="notification-empty">
+                                                <i class="bi bi-bell-slash"></i>
+                                                <div>ไม่มีการแจ้งเตือนใหม่</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Profile Edit Button -->
+                                <button onclick="editProfile()" class="btn btn-sm btn-outline-light btn-edit-profile d-flex align-items-center">
+                                    <i class="bi bi-person-gear me-1"></i>
+                                    <span class="d-none d-md-inline">แก้ไขข้อมูล</span>
+                                </button>
+                                
+                                <!-- Logout Button -->
+                                <button onclick="logout()" class="btn btn-sm btn-logout d-flex align-items-center">
+                                    <i class="bi bi-box-arrow-right me-1"></i>
+                                    <span class="d-none d-md-inline">ออกจากระบบ</span>
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Popup -->
+    <div id="notificationPopup" class="notification-popup">
+        <div class="notification-popup-header">
+            <span><i class="bi bi-bell me-2"></i>การแจ้งเตือนใหม่</span>
+            <button class="notification-popup-close" onclick="closeNotificationPopup()">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+        <div class="notification-popup-body" id="notificationPopupBody">
+            <!-- ข้อมูลการแจ้งเตือนจะแสดงที่นี่ -->
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-10">
+                    <div class="hero-icon mb-3">
+                        <i class="bi bi-laptop"></i>
+                    </div>
+                    <h1 class="hero-title">กฎการยืมและวิธีการใช้งานเว็บไซต์</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Main Content -->
+    <div class="container my-5">
+        
+        <!-- Rules Section -->
+        <div class="rules-section">
+            <h3 class="fw-bold mb-4 text-center">
+                <i class="bi bi-clipboard-check text-warning me-2"></i>
+                กฎการยืมอุปกรณ์
+            </h3>
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="rule-card">
+                        <div class="rule-icon">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <div class="rule-content">
+                            <h5 class="fw-bold text-primary">1. เวลารับอุปกรณ์</h5>
+                            <p class="mb-2">การรับอุปกรณ์ให้รับอุปกรณ์ตั้งแต่เวลา <strong>10:00-11:00 น.</strong> ในวันถัดไปนับตั้งแต่เริ่มยืมอุปกรณ์</p>
+                            <p class="text-muted small mb-0"><i class="bi bi-exclamation-triangle me-1"></i>หากมาหลังเวลาที่กำหนด ให้มารับอุปกรณ์ในวันถัดไป</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="rule-card">
+                        <div class="rule-icon">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+                        <div class="rule-content">
+                            <h5 class="fw-bold text-primary">2. ข้อจำกัดวิชา Project</h5>
+                            <p class="mb-2">วิชา Project สามารถขอยืมอุปกรณ์ได้ <strong>ไม่เกิน 2,500 บาท/คน/เทอม</strong></p>
+                            <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i>คำนวณจากมูลค่ารวมของอุปกรณ์ที่ยืมทั้งหมดในเทอม</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="rule-card">
+                        <div class="rule-icon">
+                            <i class="bi bi-calendar-x"></i>
+                        </div>
+                        <div class="rule-content">
+                            <h5 class="fw-bold text-primary">3. ระยะเวลารับอุปกรณ์</h5>
+                            <p class="mb-2">การรับอุปกรณ์ให้รับ<strong>ภายใน 4 วัน</strong> นับตั้งแต่เริ่มยืม</p>
+                            <p class="text-muted small mb-0"><i class="bi bi-x-circle me-1"></i>หากรับหลังจาก 4 วัน รายการที่ยืมจะถูกยกเลิกอัตโนมัติ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="rule-card">
+                        <div class="rule-icon">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </div>
+                        <div class="rule-content">
+                            <h5 class="fw-bold text-primary">4. เวลาคืนอุปกรณ์</h5>
+                            <p class="mb-2">การคืนอุปกรณ์ให้คืนตั้งแต่เวลา <strong>10:00-11:30 น.</strong></p>
+                            <p class="text-muted small mb-0"><i class="bi bi-alarm me-1"></i>กรุณาปฏิบัติตามเวลาที่กำหนดเพื่อความเป็นระเบียบ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="rule-card">
+                        <div class="rule-icon">
+                            <i class="bi bi-percent"></i>
+                        </div>
+                        <div class="rule-content">
+                            <h5 class="fw-bold text-danger">5. ค่าปรับการคืนช้า</h5>
+                            <p class="mb-2">ในกรณีคืนอุปกรณ์ช้า จะถูกปรับ <strong>10% จากราคาค่าอุปกรณ์ต่อวัน</strong></p>
+                            <p class="text-muted small mb-0"><i class="bi bi-currency-dollar me-1"></i>ค่าปรับจะถูกคำนวณตามจำนวนวันที่คืนช้า</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="rule-card">
+                        <div class="rule-icon">
+                            <i class="bi bi-tools"></i>
+                        </div>
+                        <div class="rule-content">
+                            <h5 class="fw-bold text-warning">6. ความรับผิดชอบต่อความเสียหาย</h5>
+                            <p class="mb-2"><strong>เสียหายจากการใช้งานปกติ:</strong> ทางภาคจะซ่อมแซมให้</p>
+                            <p class="mb-0"><strong>เสียหายจากความประมาท:</strong> นักศึกษาต้องจ่ายค่าซ่อมเอง</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-4" role="alert">
+                <div class="d-flex align-items-start">
+                    <i class="bi bi-info-circle-fill me-3 mt-1" style="font-size: 1.2em;"></i>
+                    <div>
+                        <h6 class="alert-heading mb-2">หมายเหตุสำคัญ</h6>
+                        <p class="mb-2">• กรุณาอ่านและทำความเข้าใจกฎการยืมอุปกรณ์ให้ครบถ้วนก่อนการยืม</p>
+                        <p class="mb-2">• การไม่ปฏิบัติตามกฎอาจส่งผลให้ถูกระงับสิทธิ์การยืมอุปกรณ์</p>
+                        <p class="mb-0">• หากมีข้อสงสัยเพิ่มเติม กรุณาติดต่อเจ้าหน้าที่ผู้ดูแลระบบ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Steps Section -->
+        <h2 class="text-center mb-5 fw-bold">ขั้นตอนการใช้งาน</h2>
+        <div class="row g-4 mb-5">
+            <!-- Step 1 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card step-card">
+                    <div class="card-body text-center p-4">
+                        <div class="step-number" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">1</div>
+                        <h5 class="fw-bold mb-3">เข้าสู่ระบบ</h5>
+                        <p class="text-muted mb-4">เข้าสู่ระบบด้วย PSU SSO หรือบัญชีผู้ใช้ที่ได้รับจากผู้ดูแลระบบ</p>
+                        <div class="d-flex justify-content-center">
+                            <a href="/frontend/login.html" class="btn btn-primary btn-sm">เข้าสู่ระบบ</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card step-card">
+                    <div class="card-body text-center p-4">
+                        <div class="step-number" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: #333;">2</div>
+                        <h5 class="fw-bold mb-3">เลือกและเพิ่มอุปกรณ์ลงรถเข็น</h5>
+                        <p class="text-muted mb-4">เปิดหน้ารถเข็นเพื่อดูรายการอุปกรณ์ทั้งหมด เลือกจำนวนที่ต้องการแล้วเพิ่มลงรถเข็น</p>
+                        <a href="cart.html" class="btn btn-warning">
+                            <i class="bi bi-box-seam me-1"></i>ดูรายการอุปกรณ์
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card step-card">
+                    <div class="card-body text-center p-4">
+                        <div class="step-number" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333;">3</div>
+                        <h5 class="fw-bold mb-3">ยืนยันคำขอยืม</h5>
+                        <p class="text-muted mb-4">ในหน้ารถเข็น เลือกวันที่คืนสำหรับแต่ละรายการ แล้วกดยืนยันการยืม ระบบจะบันทึกคำขอและหักเครดิตตามราคาอุปกรณ์</p>
+                        <span class="btn btn-info disabled">
+                            <i class="bi bi-send me-1"></i>ส่งคำขอยืม
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card step-card">
+                    <div class="card-body text-center p-4">
+                        <div class="step-number" style="background: linear-gradient(135deg, #fdbb2d 0%, #22c1c3 100%);">4</div>
+                        <h5 class="fw-bold mb-3">รอการอนุมัติ</h5>
+                        <p class="text-muted mb-4">รอให้เจ้าหน้าที่ตรวจสอบคำขอ ระบบจะแจ้งเตือนเมื่อมีการอนุมัติหรือปฏิเสธ</p>
+                        <span class="btn btn-secondary disabled">
+                            <i class="bi bi-clock me-1"></i>รอการอนุมัติ
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card step-card">
+                    <div class="card-body text-center p-4">
+                        <div class="step-number" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">5</div>
+                        <h5 class="fw-bold mb-3">ติดตามและจัดการคำขอ</h5>
+                        <p class="text-muted mb-4">ตรวจสอบคำขอยืมทั้งหมดในหน้าสถานะคำขอ สามารถกรองตามสถานะ และแก้ไข/ยกเลิกคำขอที่ยังรอการอนุมัติได้</p>
+                        <a href="Borrow.html" class="btn btn-info">
+                            <i class="bi bi-list-check me-1"></i>ตรวจสอบสถานะ
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card step-card">
+                    <div class="card-body text-center p-4">
+                        <div class="step-number" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">6</div>
+                        <h5 class="fw-bold mb-3">รับ-คืนอุปกรณ์</h5>
+                        <p class="text-muted mb-4">มารับอุปกรณ์ตามวันที่นัดหมาย และนำมาคืนให้ตรงเวลาเพื่อไม่ให้กระทบเครดิตและการยืมครั้งถัดไป</p>
+                        <span class="btn btn-success disabled">
+                            <i class="bi bi-arrow-repeat me-1"></i>รับ-คืนอุปกรณ์
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+       
+        document.addEventListener('DOMContentLoaded', function() {
+            checkUserRole(); // เรียกใช้ฟังก์ชันตรวจสอบ role
+            checkSSOLogin(); // ตรวจสอบ SSO login และแสดง welcome message
+            // All styling is now handled by CSS
+        });
+        
+        // ฟังก์ชันตรวจสอบ role ของผู้ใช้
+        async function checkUserRole() {
+            try {
+                const storedUserId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+                const adminLink = document.getElementById('adminLink');
+                document.body.classList.remove('is-admin');
+                if (adminLink) adminLink.setAttribute('aria-hidden', 'true');
+
+                const response = await fetch('../backend/check_admin.php', { method: 'GET' });
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (!data || !data.success) return;
+
+                // หาก session ฝั่ง server เป็นคนละ user กับที่เก็บใน storage ให้ logout เพื่อกัน session ค้าง (เช่น admin ค้าง)
+                if (storedUserId && data.logged_in && String(data.user_id) !== String(storedUserId)) {
+                    try { localStorage.clear(); } catch (e) {}
+                    try { sessionStorage.clear(); } catch (e) {}
+                    try {
+                        fetch('../backend/logout.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: '{}'
+                        }).catch(() => {});
+                    } catch (e) {}
+                    document.body.classList.remove('is-admin');
+                    if (adminLink) adminLink.setAttribute('aria-hidden', 'true');
+                    return;
+                }
+
+                const isVerifiedAdmin = !!(
+                    data.logged_in &&
+                    data.is_admin === true &&
+                    String(data.role || '').toLowerCase() === 'admin' &&
+                    storedUserId &&
+                    String(data.user_id) === String(storedUserId)
+                );
+
+                document.body.classList.toggle('is-admin', isVerifiedAdmin);
+                if (adminLink) adminLink.setAttribute('aria-hidden', isVerifiedAdmin ? 'false' : 'true');
+
+                window.currentUserRole = String(data.role || 'student').toLowerCase();
+                try {
+                    if (data.role) localStorage.setItem('user_role', data.role);
+                    if (!data.logged_in) localStorage.removeItem('user_role');
+                } catch (e) {}
+            } catch (error) {
+                console.log('Error checking user role:', error);
+            }
+        }
+
+        // โหลด credit ของผู้ใช้ (ใช้ session ฝั่ง server เป็นหลัก)
+        async function loadUserCredit() {
+            try {
+                const response = await fetch('../backend/get_user_credit.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: '{}'
+                });
+
+                if (!response.ok) return;
+                const data = await response.json();
+                if (!data || !data.success) return;
+
+                // เก็บไว้ใช้หน้าอื่น ๆ ถ้าต้องการ
+                try {
+                    localStorage.setItem('user_credit', String(data.credit));
+                    localStorage.setItem('user_credit_formatted', String(data.formatted_credit || data.credit));
+                } catch (e) {}
+
+                // อัปเดต UI เฉพาะถ้ามี element รองรับ
+                const creditEl = document.getElementById('userCredit');
+                if (creditEl) creditEl.textContent = data.formatted_credit || data.credit;
+            } catch (e) {
+                console.log('Error loading user credit:', e);
+            }
+        }
+
+        // ฟังก์ชันตรวจสอบ SSO login และแสดง welcome message
+        function checkSSOLogin() {
+            const userId = localStorage.getItem('user_id');
+            const username = localStorage.getItem('username');
+            const loginMethod = localStorage.getItem('login_method');
+            const loginTime = localStorage.getItem('login_time');
+            
+            if (userId && loginMethod === 'sso' && loginTime) {
+                const loginDate = new Date(loginTime);
+                const now = new Date();
+                const timeDiff = (now - loginDate) / 1000; // seconds
+                
+                // แสดง welcome message เฉพาะถ้า login ใหม่ (ใน 30 วินาทีที่ผ่านมา)
+                if (timeDiff < 30) {
+                    showSSOWelcomeMessage(username);
+                }
+            }
+        }
+        
+        // ฟังก์ชันแสดง welcome message สำหรับ SSO
+        function showSSOWelcomeMessage(username) {
+            // สร้าง welcome toast
+            const welcomeToast = document.createElement('div');
+            welcomeToast.innerHTML = `
+                <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 3000;">
+                    <div class="toast show align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                <strong>เข้าสู่ระบบสำเร็จ!</strong><br>
+                                ยินดีต้อนรับ <strong>${username}</strong> (PSU SSO)
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.toast-container').remove()"></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(welcomeToast);
+            
+            // ซ่อน toast หลัง 5 วินาที
+            setTimeout(() => {
+                if (welcomeToast && welcomeToast.parentNode) {
+                    welcomeToast.remove();
+                }
+            }, 5000);
+            
+            console.log('🎉 Welcome message displayed for SSO user:', username);
+        }
+
+        // เพิ่มเอฟเฟกต์ smooth scroll สำหรับลิงก์ภายใน
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // เพิ่มเอฟเฟกต์ fade-in เมื่อ scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // เพิ่มเอฟเฟกต์ให้การ์ด
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Page loaded - initializing...');
+            
+            const cards = document.querySelectorAll('.step-card');
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+            
+            // ตรวจสอบ URL parameters สำหรับ SSO callback
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('sso_success')) {
+                const username = urlParams.get('username') || localStorage.getItem('username');
+                if (username) {
+                    setTimeout(() => {
+                        showSSOWelcomeMessage(username);
+                    }, 500);
+                }
+                
+                // ลบ parameters จาก URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            
+            // ตรวจสอบข้อมูล user
+            const userId = localStorage.getItem('user_id');
+            const username = localStorage.getItem('username');
+            console.log('👤 Current user:', { userId, username });
+            
+            // โหลด credit ของผู้ใช้
+            loadUserCredit();
+            
+            // โหลดการแจ้งเตือนเมื่อโหลดหน้า
+            console.log('🔔 Starting notification system...');
+            
+            // โหลดการแจ้งเตือนทันทีเมื่อเข้าหน้า (หลายครั้งเพื่อให้แน่ใจ)
+            console.log('🚀 Loading notifications immediately...');
+            loadNotifications();
+            
+            // โหลดอีกครั้งหลัง 500ms เผื่อระบบยังไม่พร้อม
+            setTimeout(() => {
+                console.log('🕐 Loading notifications after 500ms...');
+                loadNotifications();
+            }, 500);
+            
+            // โหลดการแจ้งเตือนอีกครั้งหลัง 2 วินาที เผื่อ session ยังไม่พร้อม
+            setTimeout(function() {
+                console.log('🕐 Loading notifications again after 2 seconds...');
+                loadNotifications();
+            }, 2000);
+            
+            // โหลดการแจ้งเตือนทุก 15 วินาที
+            setInterval(function() {
+                console.log('🔄 Auto-refreshing notifications...');
+                loadNotifications();
+            }, 15000);
+        });
+        // ฟังก์ชันระฆังแจ้งเตือน
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationDropdown');
+            const isOpening = dropdown.style.display !== 'block';
+            
+            dropdown.style.display = isOpening ? 'block' : 'none';
+            
+            if (isOpening) {
+                console.log('👀 User opened notification dropdown');
+                loadNotifications();
+                
+                // ปิด popup ที่กำลังแสดงอยู่
+                closeNotificationPopup();
+                
+                // ทำเครื่องหมายว่าผู้ใช้ได้ดูการแจ้งเตือนแล้ว
+                markNotificationsAsViewed();
+            }
+        }
+
+        // โหลดการแจ้งเตือน
+        async function loadNotifications() {
+            try {
+                const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+                console.log('Loading notifications (session-based). Storage user_id:', userId);
+
+                const response = await fetch('../backend/notifications.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'action=get_notifications'
+                });
+
+                console.log('Response status:', response.status);
+                
+                const text = await response.text();
+                console.log('Raw response:', text);
+                
+                const data = JSON.parse(text);
+                console.log('Parsed data:', data);
+                
+                if (data.success) {
+                    console.log('Found notifications:', data.notifications.length);
+                    
+                    // ตรวจสอบการแจ้งเตือนใหม่ก่อนอัพเดท UI
+                    checkForNewNotificationsFromUpdate(data.notifications);
+                    
+                    updateNotificationUI(data.notifications);
+                } else {
+                    console.error('API error:', data.message);
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        function isNotificationRead(notification) {
+            const raw = notification?.is_read;
+            if (raw === true) return true;
+            if (raw === false) return false;
+            const num = Number(raw);
+            if (!Number.isNaN(num)) return num === 1;
+            const text = String(raw ?? '').toLowerCase();
+            return text === 'true' || text === 'read';
+        }
+
+        // อัพเดท UI การแจ้งเตือน
+        function updateNotificationUI(notifications) {
+            console.log('Updating notification UI with:', notifications);
+            
+            const countElement = document.getElementById('notificationCount');
+            const listElement = document.getElementById('notificationList');
+            
+            console.log('Count element:', countElement);
+            console.log('List element:', listElement);
+            
+            // อัพเดทจำนวน
+            const unreadCount = notifications.filter(n => !isNotificationRead(n)).length;
+            console.log('Unread count:', unreadCount);
+            
+            if (countElement) {
+                countElement.textContent = unreadCount;
+                if (unreadCount > 0) {
+                    countElement.style.display = 'flex';
+                    countElement.classList.add('show');
+                } else {
+                    countElement.style.display = 'none';
+                    countElement.classList.remove('show');
+                }
+                console.log('Updated count element');
+            } else {
+                console.error('Count element not found');
+            }
+            
+            // แสดง popup เมื่อมีการแจ้งเตือนใหม่
+            checkForNewNotifications(notifications);
+            
+            // อัพเดทรายการ
+            if (notifications.length === 0) {
+                console.log('📋 No notifications to display');
+                if (listElement) {
+                    listElement.innerHTML = `
+                        <div class="notification-empty">
+                            <i class="bi bi-bell-slash"></i>
+                            <div>ไม่มีการแจ้งเตือนใหม่</div>
+                        </div>
+                    `;
+                }
+            } else {
+                console.log('📋 Displaying notifications in list');
+                if (listElement) {
+                    listElement.innerHTML = notifications.map(notification => {
+                        const titleText = String(notification?.title ?? '');
+                        const messageText = String(notification?.message ?? '');
+                        const isRead = isNotificationRead(notification);
+                        // กำหนดประเภทการแจ้งเตือนจาก title
+                        let notificationType = 'info';
+                        if (titleText.includes('อนุมัติ') || titleText.includes('✅')) {
+                            notificationType = 'success';
+                        } else if (titleText.includes('ปฏิเสธ') || titleText.includes('❌')) {
+                            notificationType = 'danger';
+                        } else if (titleText.includes('รอ') || titleText.includes('⏳')) {
+                            notificationType = 'warning';
+                        } else if (titleText.includes('คืน') || titleText.includes('📦')) {
+                            notificationType = 'info';
+                        }
+                        
+                        return `
+                            <div class="notification-item ${!isRead ? 'unread' : ''}" 
+                                 data-type="${notificationType}"
+                                 data-id="${notification.id}"
+                                 onclick="handleNotificationClick(${notification.id})">
+                                <div class="notification-content">
+                                    <div class="notification-title">${titleText}</div>
+                                    <div class="notification-message">${messageText}</div>
+                                    <div class="notification-time">${formatDate(notification.created_at)}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    console.error('❌ List element not found');
+                }
+            }
+        }
+
+        // ฟังก์ชันเมื่อกดที่การแจ้งเตือนใน dropdown
+        function handleNotificationClick(notificationId) {
+            try {
+                const role = window.currentUserRole || 'student';
+                if (role === 'admin') {
+                    // สำหรับ admin: ไปหน้าตอบรับคำขอยืม พร้อมส่ง request_id
+                    window.location.href = 'ATR.html?request_id=' + encodeURIComponent(notificationId);
+                } else {
+                    // สำหรับผู้ใช้ทั่วไป: ไปหน้าสถานะคำขอยืม
+                    window.location.href = 'Borrow.html?request_id=' + encodeURIComponent(notificationId);
+                }
+            } catch (e) {
+                console.error('Error handling notification click:', e);
+            }
+        }
+
+        // ฟอร์แมตวันที่
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'เมื่อสักครู่';
+            if (minutes < 60) return `${minutes} นาทีที่แล้ว`;
+            if (hours < 24) return `${hours} ชั่วโมงที่แล้ว`;
+            if (days < 7) return `${days} วันที่แล้ว`;
+            
+            return date.toLocaleDateString('th-TH');
+        }
+
+        // ปิด notification dropdown เมื่อคลิกข้างนอก
+        document.addEventListener('click', function(event) {
+            const notificationBell = document.getElementById('notificationBell');
+            const dropdown = document.getElementById('notificationDropdown');
+            
+            if (!notificationBell.contains(event.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // โหลดการแจ้งเตือนทุก 30 วินาที
+        setInterval(loadNotifications, 30000);
+
+        // ฟังก์ชันแสดง popup การแจ้งเตือน
+        function showNotificationPopup(notifications) {
+            const popup = document.getElementById('notificationPopup');
+            const popupBody = document.getElementById('notificationPopupBody');
+            
+            if (!popup || !popupBody) return;
+            
+            // สร้างเนื้อหา popup
+            popupBody.innerHTML = notifications.slice(0, 3).map(notification => {
+                let notificationType = 'info';
+                if (notification.title.includes('อนุมัติ') || notification.title.includes('✅')) {
+                    notificationType = 'success';
+                } else if (notification.title.includes('ปฏิเสธ') || notification.title.includes('❌')) {
+                    notificationType = 'danger';
+                } else if (notification.title.includes('รอ') || notification.title.includes('⏳')) {
+                    notificationType = 'warning';
+                }
+                
+                return `
+                    <div class="notification-popup-item ${notificationType}"
+                         data-id="${notification.id}"
+                         onclick="handleNotificationClick(${notification.id})">
+                        <div class="notification-popup-title">${notification.title}</div>
+                        <div class="notification-popup-message">${notification.message}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            // แสดง popup
+            popup.classList.add('show');
+            
+            // เล่นเสียงแจ้งเตือน (ถ้าเบราว์เซอร์รองรับ)
+            playNotificationSound();
+            
+            // เพิ่มเอฟเฟกต์กะพริบให้ระฆัง
+            animateNotificationBell();
+            
+            // ปิด popup อัตโนมัติหลัง 5 วินาที
+            setTimeout(() => {
+                closeNotificationPopup();
+            }, 5000);
+        }
+
+        // ฟังก์ชันปิด popup
+        function closeNotificationPopup() {
+            const popup = document.getElementById('notificationPopup');
+            if (popup) {
+                popup.classList.remove('show');
+            }
+        }
+
+        // ตัวแปรเก็บสถานะการแสดง popup ครั้งแรก
+        let hasShownInitialPopup = false;
+
+        // ฟังก์ชันตรวจสอบการแจ้งเตือนใหม่
+        function checkForNewNotifications(notifications) {
+            const unreadNotifications = notifications.filter(n => !isNotificationRead(n));
+            
+            // แสดง popup ทันทีครั้งแรกเมื่อเข้าหน้าเว็บ
+            if (!hasShownInitialPopup) {
+                hasShownInitialPopup = true;
+                
+                if (unreadNotifications.length > 0) {
+                    console.log('🔔 Showing initial popup for', unreadNotifications.length, 'unread notifications');
+                    showNotificationPopup(unreadNotifications);
+                } else {
+                    // แสดงข้อความต้อนรับถ้าไม่มีการแจ้งเตือน
+                    const username = localStorage.getItem('username') || 'ผู้ใช้';
+                    console.log('👋 Showing welcome message for', username);
+                    showWelcomePopup(username);
+                }
+            }
+        }
+
+        // ฟังก์ชันทำเครื่องหมายว่าผู้ใช้ได้ดูการแจ้งเตือนแล้ว
+        async function markNotificationsAsViewed() {
+            try {
+                // ส่งข้อมูลไปยัง backend เพื่อทำเครื่องหมายว่าดูแล้ว
+                const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+                if (!userId) {
+                    // If storage is empty but session is valid, backend will still handle the request.
+                    console.log('No storage user_id; attempting session-based mark_all_as_viewed');
+                }
+
+                const response = await fetch('../backend/notifications.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'action=mark_all_as_viewed'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    console.log('✅ Marked all notifications as viewed');
+                    // รีเฟรชการแจ้งเตือนหลังจากทำเครื่องหมาย
+                    setTimeout(loadNotifications, 500);
+                }
+            } catch (error) {
+                console.error('Error marking notifications as viewed:', error);
+            }
+        }
+
+        // ฟังก์ชันเล่นเสียงแจ้งเตือน
+        function playNotificationSound() {
+            try {
+                // ใช้ Web Audio API สำหรับเสียงแจ้งเตือน
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                console.log('Web Audio API not supported, trying HTML5 audio');
+                try {
+                    const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmEAANAAEAkAAISDyI1jIDBgQA1Z+idipGaMV1c+JwPO5q6RMwOZ6Lx8MAVwEvGpjDs0GCqaEjY+cCCl5KaQXwOOIE4zgyTDqb4Q');
+                    audio.volume = 0.2;
+                    audio.play().catch(e => console.log('Cannot play notification sound:', e));
+                } catch (e2) {
+                    console.log('Audio not supported');
+                }
+            }
+        }
+
+        // ฟังก์ชันเอฟเฟกต์กะพริบระฆัง
+        function animateNotificationBell() {
+            const bellButton = document.querySelector('.btn-notification');
+            if (bellButton) {
+                bellButton.style.animation = 'bellShake 0.5s ease-in-out 3';
+                
+                // รีเซ็ตแอนิเมชันหลัง 2 วินาที
+                setTimeout(() => {
+                    bellButton.style.animation = '';
+                }, 2000);
+            }
+        }
+
+        // ตัวแปรเก็บ ID การแจ้งเตือนที่เคยมี
+        let previousNotificationIds = [];
+
+        // ฟังก์ชันตรวจสอบการแจ้งเตือนใหม่จากการอัพเดท
+        function checkForNewNotificationsFromUpdate(notifications) {
+            const currentUnreadIds = notifications.filter(n => !isNotificationRead(n)).map(n => String(n.id));
+            const newUnreadIds = currentUnreadIds.filter(id => !previousNotificationIds.includes(id));
+            
+            // ถ้ามีการแจ้งเตือนใหม่ที่ยังไม่อ่าน แสดง popup
+            if (newUnreadIds.length > 0 && hasShownInitialPopup) {
+                const newNotifications = notifications.filter(n => 
+                    newUnreadIds.includes(String(n.id)) && !isNotificationRead(n)
+                );
+                
+                if (newNotifications.length > 0) {
+                    console.log('🆕 New notifications detected:', newNotifications.length);
+                    showNotificationPopup(newNotifications);
+                }
+            }
+            
+            // อัพเดทรายการ ID ที่เคยมี
+            previousNotificationIds = [...currentUnreadIds];
+        }
+
+        // ฟังก์ชันแสดงข้อความต้อนรับ
+        function showWelcomePopup(username) {
+            console.log('🎉 showWelcomePopup called for user:', username);
+            const popup = document.getElementById('notificationPopup');
+            const popupBody = document.getElementById('notificationPopupBody');
+            
+            console.log('🔍 Popup elements found:', { popup: !!popup, popupBody: !!popupBody });
+            if (!popup || !popupBody) {
+                console.error('❌ Popup elements not found!');
+                return;
+            }
+            
+            // เปลี่ยน header เป็นข้อความต้อนรับ
+            const header = popup.querySelector('.notification-popup-header span');
+            if (header) {
+                header.innerHTML = '<i class="bi bi-hand-thumbs-up me-2"></i>ยินดีต้อนรับ';
+            }
+            
+            // สร้างเนื้อหาต้อนรับ
+            const currentTime = new Date().getHours();
+            let greeting = 'สวัสดี';
+            if (currentTime >= 6 && currentTime < 12) greeting = 'สวัสดีตอนเช้า';
+            else if (currentTime >= 12 && currentTime < 18) greeting = 'สวัสดีตอนบ่าย';
+            else if (currentTime >= 18 && currentTime < 22) greeting = 'สวัสดีตอนเย็น';
+            else greeting = 'สวัสดีตอนค่ำ';
+            
+            popupBody.innerHTML = `
+                <div class="notification-popup-item success">
+                    <div class="notification-popup-title">${greeting}, ${username}! 👋</div>
+                    <div class="notification-popup-message">ยินดีต้อนรับเข้าสู่ระบบยืม-คืนอุปกรณ์</div>
+                </div>
+                <div class="notification-popup-item info">
+                    <div class="notification-popup-title">📋 ไม่มีการแจ้งเตือนใหม่</div>
+                    <div class="notification-popup-message">ตอนนี้คุณไม่มีการแจ้งเตือนที่ยังไม่ได้อ่าน</div>
+                </div>
+            `;
+            
+            // แสดง popup
+            console.log('✨ Showing welcome popup...');
+            popup.classList.add('show');
+            
+            // ปิด popup อัตโนมัติหลัง 4 วินาที
+            setTimeout(() => {
+                console.log('⏰ Auto-closing welcome popup after 4 seconds');
+                closeNotificationPopup();
+                // คืนค่า header กลับเป็นปกติ
+                if (header) {
+                    header.innerHTML = '<i class="bi bi-bell me-2"></i>การแจ้งเตือนใหม่';
+                }
+            }, 4000);
+        }
+
+        // ฟังก์ชันทดสอบแสดงข้อความต้อนรับ
+        function testWelcomePopup() {
+            console.log('🧪 Testing welcome popup...');
+            const username = localStorage.getItem('username') || 'ผู้ทดสอบ';
+            showWelcomePopup(username);
+        }
+
+        // ฟังก์ชันรีเซ็ตการแจ้งเตือน (สำหรับ testing)
+        function resetNotificationSystem() {
+            hasShownInitialPopup = false;
+            previousNotificationIds = [];
+            console.log('🔄 Reset notification system');
+        }
+
+        // ฟังก์ชันแก้ไขข้อมูลผู้ใช้
+        function editProfile() {
+            window.location.href = 'profile.html';
+        }
+
+        // ฟังก์ชัน logout
+        function logout() {
+            if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
+                // ลบข้อมูล session และ localStorage
+                sessionStorage.clear();
+                localStorage.clear();
+                
+                // เรียก API logout ที่ backend
+                fetch('../backend/logout.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(() => {
+                    // redirect ไปหน้า login
+                    window.location.href = '/frontend/login.html';
+                })
+                .catch(error => {
+                    console.error('Logout error:', error);
+                    // แม้จะ error ก็ให้ redirect ไปหน้า login
+                    window.location.href = '/frontend/login.html';
+                });
+            }
+        }
+    </script>
+</body>
+</html>

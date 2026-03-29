@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รถเข็นการยืมอุปกรณ์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* KHANTHEP Header Styles */
+        .khanthep-header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 50%, #1e3a8a 100%);
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 2000;
+            padding: 10px 0;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            /* Allow flex children to shrink instead of overflowing into nav/toggler */
+            min-width: 0;
+            overflow: hidden;
+            flex-wrap: nowrap;
+        }
+        
+        .header-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background: white;
+            padding: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+        
+        .site-title {
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            line-height: 1.2;
+            min-width: 0;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1 1 auto;
+        }
+        
+        .khanthep-header .nav-link {
+            color: white !important;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .khanthep-header .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* Navbar layout adjustments */
+        .navbar-collapse {
+            justify-content: space-between !important;
+        }
+        
+        .navbar-nav {
+            margin-right: 0 !important;
+        }
+        
+        .user-actions {
+            gap: 8px !important;
+            margin-left: auto;
+        }
+        
+        .user-actions .btn {
+            font-size: 0.85rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            padding: 6px 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        .user-actions .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+        
+        .user-actions .btn i {
+            font-size: 0.9rem;
+        }
+        
+        .navbar-toggler {
+            border-color: rgba(255,255,255,0.3);
+            position: relative;
+            z-index: 2101;
+            pointer-events: auto;
+        }
+
+        /* Keep toggler aligned to the right on small screens */
+        .khanthep-header .navbar {
+            justify-content: flex-end;
+            width: 100%;
+        }
+
+        .khanthep-header .navbar-toggler {
+            margin-left: auto;
+        }
+        
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='m4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+        
+        /* Body adjustments for fixed header */
+        body {
+            margin: 0;
+            /* Override frontend/css/style.css body padding for page chrome consistency */
+            padding: 0 !important;
+            padding-top: 70px !important;
+        }
+        
+        /* Custom button colors */
+        .btn-logout {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%) !important;
+            border: 1px solid rgba(255,255,255,0.3) !important;
+        }
+        
+        .btn-edit-profile {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border: 1px solid rgba(255,255,255,0.3) !important;
+        }
+        
+        /* Improved notification badge */
+        .notification-badge {
+            min-width: 18px;
+            height: 18px;
+            font-size: 0.6rem !important;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Logo placeholder if image doesn't exist */
+        .header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            color: #2563eb;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .site-title {
+                font-size: 1rem;
+                max-width: 200px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .header-logo {
+                width: 40px;
+                height: 40px;
+                font-size: 10px;
+            }
+            .logo-section {
+                gap: 10px !important;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .site-title {
+                font-size: 0.9rem;
+                max-width: 160px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            /* Ensure left header column can't overlap the nav/toggler */
+            .khanthep-header .row > .col-6:first-child {
+                overflow: hidden;
+            }
+        }
+        
+        /* Responsive button text */
+        @media (max-width: 992px) {
+            .user-actions .btn span {
+                display: none !important;
+            }
+            .user-actions .btn {
+                padding: 6px 8px;
+            }
+            .user-actions {
+                margin-right: 10px;
+            }
+
+            /* Mobile hamburger menu: make links + actions larger and easier to tap */
+            .navbar-collapse {
+                padding-top: 12px;
+            }
+
+            .navbar-nav .nav-link {
+                padding: 12px 14px;
+                font-size: 1.05rem;
+                border-radius: 12px;
+            }
+
+            .navbar-collapse .user-actions {
+                width: 100%;
+                margin: 12px 0 6px 0;
+                padding-top: 12px;
+                border-top: 1px solid rgba(255,255,255,0.18);
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px !important;
+            }
+
+            .navbar-collapse .user-actions .btn,
+            .navbar-collapse .user-actions .credit-display {
+                width: 100%;
+                min-height: 48px;
+                border-radius: 14px;
+                padding: 12px 14px !important;
+                font-size: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .navbar-collapse .user-actions .btn i,
+            .navbar-collapse .user-actions .credit-display i {
+                margin: 0 !important;
+            }
+
+            /* Mobile: make notification bell match other buttons (size + full width) */
+            .navbar-collapse .user-actions .notification-bell {
+                width: 100%;
+                display: flex;
+            }
+
+            .navbar-collapse .user-actions .btn-notification {
+                width: 100%;
+                min-height: 48px;
+                padding: 12px 14px !important;
+                font-size: 1rem !important;
+                border-radius: 14px !important;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                gap: 10px;
+            }
+
+            /* In the hamburger menu, show labels next to icons */
+            .navbar-collapse .user-actions .btn span {
+                display: inline !important;
+            }
+
+            /* Mobile ordering: show notification bell above Admin Panel */
+            .navbar-collapse .user-actions .notification-bell {
+                order: 1;
+            }
+
+            .navbar-collapse .user-actions #adminLink {
+                order: 2;
+            }
+
+            .navbar-collapse .user-actions .credit-display {
+                order: 3;
+            }
+
+            .navbar-collapse .user-actions .btn-edit-profile {
+                order: 4;
+            }
+
+            .navbar-collapse .user-actions .btn-logout {
+                order: 5;
+            }
+
+            /* Logout: keep it very obvious and easy to hit */
+            .navbar-collapse .user-actions .btn-logout {
+                justify-content: center;
+                font-weight: 600;
+            }
+        }
+        
+        @media (min-width: 993px) {
+            .user-actions {
+                margin-right: 20px;
+            }
+        }
+        
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .btn-notification {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border: 1px solid rgba(255,255,255,0.3) !important;
+            color: white !important;
+            transition: all 0.3s ease !important;
+            position: relative !important;
+        }
+        
+        .btn-notification:hover {
+            transform: translateY(-2px) scale(1.05) !important;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5) !important;
+            animation: bellShake 0.5s ease-in-out !important;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+            color: white;
+            border-radius: 50%;
+            padding: 4px 7px;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 20px;
+            height: 20px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-shadow: 0 3px 12px rgba(255, 71, 87, 0.5);
+            animation: badgePulse 2s infinite;
+            z-index: 10;
+        }
+        
+        @keyframes badgePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .notification-badge.show {
+            display: flex !important;
+        }
+        
+        @keyframes bellShake {
+            0%, 50%, 100% { transform: translateY(-2px) scale(1.05) rotate(0deg); }
+            10%, 30% { transform: translateY(-2px) scale(1.05) rotate(-5deg); }
+            20%, 40% { transform: translateY(-2px) scale(1.05) rotate(5deg); }
+        }
+        
+        .notification-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 380px;
+            max-height: 500px;
+            background: #ffffff;
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+            overflow: hidden;
+            display: none;
+            z-index: 2001;
+            margin-top: 10px;
+        }
+        
+        .notification-dropdown.show {
+            display: block;
+            animation: dropdownFadeIn 0.3s ease-out;
+        }
+        
+        @keyframes dropdownFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .notification-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .btn-mark-read {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-mark-read:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(102, 126, 234, 0.3) transparent;
+        }
+        
+        .notification-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #ffffff;
+            margin-bottom: 2px;
+        }
+        
+        .notification-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-item.unread {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 4px solid #ffc107;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.2);
+        }
+        
+        /* สไตล์สำหรับการแจ้งเตือนประเภทต่างๆ */
+        .notification-item[data-type="success"] {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left: 4px solid #28a745;
+        }
+        
+        .notification-item[data-type="danger"] {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-left: 4px solid #dc3545;
+        }
+        
+        .notification-item[data-type="info"] {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            border-left: 4px solid #17a2b8;
+        }
+        
+        .notification-item[data-type="warning"] {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 4px solid #ffc107;
+        }
+        
+        .notification-item.empty {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            justify-content: center;
+            cursor: default;
+        }
+        
+        .notification-item.empty:hover {
+            background: transparent;
+            transform: none;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+        
+        .notification-message {
+            color: #444444;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+        
+        .notification-time {
+            color: #666666;
+            font-size: 0.75rem;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .notification-icon.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff8f00 100%);
+        }
+        
+        .notification-icon.success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .notification-icon.danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        .notification-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: #666666;
+            background: #f8f9fa;
+        }
+        
+        .notification-empty i {
+            font-size: 48px;
+            color: #adb5bd;
+            margin-bottom: 15px;
+        }
+        
+        /* Popup Notification Styles */
+        .notification-popup {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            width: 350px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 3000;
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .notification-popup.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification-popup-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 13px 13px 0 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .notification-popup-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+        
+        .notification-popup-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .notification-popup-body {
+            padding: 15px;
+        }
+        
+        .notification-popup-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .notification-popup-item.success {
+            border-left-color: #28a745;
+            background: rgba(40, 167, 69, 0.05);
+        }
+        
+        .notification-popup-item.danger {
+            border-left-color: #dc3545;
+            background: rgba(220, 53, 69, 0.05);
+        }
+        
+        .notification-popup-item.warning {
+            border-left-color: #ffc107;
+            background: rgba(255, 193, 7, 0.05);
+        }
+        
+        .notification-popup-item.info {
+            border-left-color: #17a2b8;
+            background: rgba(23, 162, 184, 0.05);
+        }
+        
+        .notification-popup-title {
+            font-weight: 600;
+            color: #1a1a1a;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        
+        .notification-popup-message {
+            color: #444444;
+            font-size: 0.8rem;
+            line-height: 1.3;
+        }
+        
+        @media (max-width: 480px) {
+            .notification-popup {
+                width: calc(100vw - 40px);
+                right: 20px;
+            }
+        }
+
+        /* Admin Panel: hide by default; show only when server confirms admin */
+        #adminLink { display: none !important; }
+        body.is-admin #adminLink { display: inline-flex !important; }
+    </style>
+</head>
+<body>
+    <!-- Computer Hardware Laboratory Header Design -->
+    <header class="khanthep-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <!-- Logo Section -->
+                <div class="col-md-3 col-6">
+                    <div class="logo-section d-flex align-items-center">
+                        <div class="header-logo">CHL</div>
+                        <h1 class="site-title">Computer Hardware Laboratory</h1>
+                    </div>
+                </div>
+                
+                <!-- Navigation Menu -->
+                <div class="col-md-9 col-6">
+                    <nav class="navbar navbar-expand-lg">
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#khanthepNav">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        
+                        <div class="collapse navbar-collapse" id="khanthepNav">
+                            <ul class="navbar-nav me-3">
+                                <li class="nav-item">
+                                    <a href="index.html" class="nav-link">วิธีการใช้งาน</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="cart.html" class="nav-link">รายการอุปกรณ์</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="Borrow.html" class="nav-link">สถานะคำขอ</a>
+                                </li>
+                            </ul>
+                            
+                            <!-- User Actions -->
+                            <div class="user-actions d-flex align-items-center gap-2">
+                                <!-- Admin Panel Button -->
+                                <a href="admin.html" class="btn btn-sm btn-outline-light d-flex align-items-center" id="adminLink" style="display: none;">
+                                    <i class="bi bi-gear-fill me-1"></i>
+                                    <span class="d-none d-lg-inline">Admin Panel</span>
+                                </a>
+                                
+                                <!-- Credit Display -->
+                                <div class="credit-display btn btn-sm btn-success d-flex align-items-center" onclick="window.location.href='credit_history.html'" title="ดูประวัติการใช้เครดิต" style="cursor: pointer;">
+                                    <i class="bi bi-wallet2 me-1"></i>
+                                    <span id="userCredit">฿0.00</span>
+                                    <i class="bi bi-clock-history ms-1" style="font-size:0.8em;opacity:0.8;"></i>
+                                </div>
+                                
+                                <!-- Notification Bell -->
+                                <div class="notification-bell position-relative">
+                                    <button onclick="toggleNotifications()" class="btn btn-sm btn-outline-light btn-notification position-relative">
+                                        <i class="bi bi-bell-fill"></i>
+                                        <span class="notification-badge position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationCount" style="font-size: 0.6rem;">0</span>
+                                    </button>
+                                    
+                                    <div class="notification-dropdown" id="notificationDropdown">
+                                        <div class="notification-header">
+                                            <i class="bi bi-bell me-2"></i>การแจ้งเตือน
+                                        </div>
+                                        <div class="notification-list" id="notificationList">
+                                            <div class="notification-empty">
+                                                <i class="bi bi-bell-slash"></i>
+                                                <div>ไม่มีการแจ้งเตือนใหม่</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Profile Edit Button -->
+                                <button onclick="editProfile()" class="btn btn-sm btn-outline-light btn-edit-profile d-flex align-items-center">
+                                    <i class="bi bi-person-gear me-1"></i>
+                                    <span class="d-none d-md-inline">แก้ไขข้อมูล</span>
+                                </button>
+                                
+                                <!-- Logout Button -->
+                                <button onclick="logout()" class="btn btn-sm btn-logout d-flex align-items-center">
+                                    <i class="bi bi-box-arrow-right me-1"></i>
+                                    <span class="d-none d-md-inline">ออกจากระบบ</span>
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Popup -->
+    <div id="notificationPopup" class="notification-popup">
+        <div class="notification-popup-header">
+            <span><i class="bi bi-bell me-2"></i>การแจ้งเตือนใหม่</span>
+            <button class="notification-popup-close" onclick="closeNotificationPopup()">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+        <div class="notification-popup-body" id="notificationPopupBody">
+            <!-- ข้อมูลการแจ้งเตือนจะแสดงที่นี่ -->
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" style="display:none;position:fixed;top:0;right:0;width:100vw;height:100vh;background:rgba(0,0,0,0.18);z-index:10000;align-items:center;justify-content:center;">
+        <div style="background:#fff;padding:32px 24px;border-radius:16px;max-width:500px;width:90vw;box-shadow:0 8px 32px rgba(0,0,0,0.18);position:relative;">
+            <button id="closeCartModalBtn" style="position:absolute;top:12px;right:12px;background:#e74c3c;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">&times;</button>
+            <h2 style="margin-top:0;text-align:center;">รายการในรถเข็น</h2>
+            <div id="cartModalBody" style="margin-top:18px;"></div>
+        </div>
+    </div>
+
+    <!-- Floating cart icon -->
+    <div id="floatingCart" style="position:fixed;top:90px;right:30px;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);border-radius:50%;box-shadow:0 8px 25px rgba(102, 126, 234, 0.4);padding:15px;width:65px;height:65px;transition:all 0.3s ease;cursor:pointer;" title="ดูรายการในรถเข็น" onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 12px 35px rgba(102, 126, 234, 0.6)'" onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 8px 25px rgba(102, 126, 234, 0.4)'">
+        <i class="bi bi-cart-fill" style="font-size:24px;color:white;"></i>
+        <span id="cartBadge" style="position:absolute;top:-5px;right:-5px;background:#e74c3c;color:white;border-radius:50%;width:20px;height:20px;font-size:12px;display:none;align-items:center;justify-content:center;font-weight:bold;">0</span>
+    </div>
+    <div class="container" style="margin-top:120px;max-width:1200px;margin:120px auto 20px auto;background:#fff;min-height:80vh;padding:30px;border-radius:15px;box-shadow:0 4px 25px rgba(0,0,0,0.1);overflow:hidden;box-sizing:border-box;">
+        <!-- Hero Section -->
+        <div class="hero-banner" style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #e9ecef 100%); padding: 25px 0; text-align: center; color: #2c3e50; border-radius: 0 0 15px 15px; position: relative; overflow: hidden; margin-top: -10px; border: 1px solid #dee2e6; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+
+            <div style="position: relative; z-index: 2;">
+                <h1 style="font-size: 1.8rem; font-weight: 600; margin: 0; color: #2c3e50;">ระบบยืม-คืนอุปกรณ์</h1>
+                <p style="font-size: 1rem; margin: 12px 0 0 0; opacity: 0.9;">� เลือกอุปกรณ์ที่ต้องการยืม</p>
+            </div>
+        </div>
+        
+        <!-- Category Tabs -->
+        <div class="category-tabs" style="display: flex; justify-content: center; margin: 10px 0 20px 0; gap: 8px; flex-wrap: wrap;">
+            <button class="tab-btn active" data-category="" onclick="switchCategory('all')" style="padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);">
+                ทั้งหมด
+            </button>
+            <button class="tab-btn" data-category="ครุภัณฑ์" onclick="switchCategory('ครุภัณฑ์')" style="padding: 10px 20px; background: #ecf0f1; color: #34495e; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+                ครุภัณฑ์
+            </button>
+            <button class="tab-btn" data-category="วัสดุ" onclick="switchCategory('วัสดุ')" style="padding: 10px 20px; background: #ecf0f1; color: #34495e; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+                วัสดุ
+            </button>
+            <button class="tab-btn" data-category="ชุดอุปกรณ์แลป" onclick="switchCategory('ชุดอุปกรณ์แลป')" style="padding: 10px 20px; background: #ecf0f1; color: #34495e; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease;">
+                ชุดอุปกรณ์แลป
+            </button>
+        </div>
+
+        <div class="search-section" style="display:flex;gap:20px;margin-bottom:25px;flex-wrap:wrap;align-items:center;padding:20px;background:#f8f9fa;border-radius:12px;border:1px solid #e9ecef;box-sizing:border-box;">
+            <div style="flex:1;min-width:250px;max-width:100%;">
+                <label style="display:block;margin-bottom:8px;font-weight:500;color:#495057;">🔍 ค้นหาอุปกรณ์</label>
+                <input type="text" id="searchInput" placeholder="ค้นหาชื่อสิ่งของ..." style="width:100%;padding:12px 16px;border-radius:8px;border:2px solid #dee2e6;font-size:1em;transition:border-color 0.3s ease;box-sizing:border-box;" onfocus="this.style.borderColor='#667eea'" onblur="this.style.borderColor='#dee2e6'">
+            </div>
+            <div style="min-width:220px;max-width:100%;">
+                <label style="display:block;margin-bottom:8px;font-weight:500;color:#495057;">📂 ประเภทอุปกรณ์</label>
+                <select id="typeFilter" style="width:100%;padding:12px 16px;border-radius:8px;border:2px solid #dee2e6;font-size:1em;background:#fff;transition:border-color 0.3s ease;box-sizing:border-box;" onchange="this.style.borderColor='#667eea';setTimeout(()=>this.style.borderColor='#dee2e6',500)">
+                    <option value="">-- ทุกประเภท --</option>
+                    <!-- ตัวเลือกจะถูกอัปเดตโดย JavaScript -->
+                </select>
+            </div>
+        </div>
+        
+        <div class="cart-list" id="cartList"></div>
+    <div id="pagination" style="text-align:center;margin-top:30px;padding:20px;">
+        <!-- Pagination จะถูกเพิ่มโดย JavaScript -->
+    </div>
+    </div>
+    
+    <style>
+    .cart-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-top: 25px;
+        padding: 0 10px;
+    }
+    .cart-row {
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid #f0f0f0;
+        position: relative;
+    }
+    .cart-row:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+    .cart-row.promotion {
+        border: 2px solid #4285f4;
+    }
+    .cart-row.promotion::before {
+        content: 'โปรโมชั่น';
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: #4285f4;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        z-index: 10;
+    }
+    .discount-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: linear-gradient(135deg, #ff4757, #ff3742);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        z-index: 10;
+        box-shadow: 0 2px 10px rgba(255, 71, 87, 0.3);
+    }
+    .cart-item {
+        display: flex;
+        flex-direction: column;
+        background: white;
+        border-radius: 12px;
+        padding: 0;
+        height: 100%;
+        position: relative;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+        overflow: hidden;
+    }
+    .cart-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        border-color: #3498db;
+    }
+    .cart-item img {
+        width: 80%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #f5f5f5;
+        transition: transform 0.3s ease;
+        margin: 15px auto 0;
+        display: block;
+    }
+    .cart-item:hover img {
+        transform: scale(1.02);
+    }
+
+    .cart-content {
+        padding: 8px 18px 18px 18px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #fafbfc;
+        border-top: 1px solid #e9ecef;
+        text-align: center;
+        align-items: center;
+    }
+    .cart-info {
+        flex: 1;
+        text-align: center;
+        width: 100%;
+    }
+    .cart-info h2 {
+        margin: 15px 0 8px 0;
+        font-size: 1rem;
+        color: #333;
+        font-weight: 600;
+        line-height: 1.3;
+        height: 2.6em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        text-align: center;
+    }
+    .cart-info p {
+        margin: 4px 0;
+        color: #666;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        text-align: center;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin: 8px auto;
+        text-align: center;
+    }
+    .status-available {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .status-limited {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+    .status-unavailable {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    .cart-actions {
+        margin-top: auto;
+        padding-top: 10px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+    .add-cart-btn {
+        width: 100%;
+        padding: 10px 16px;
+        background: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .add-cart-btn:hover {
+        background: #219a52;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 12px rgba(39, 174, 96, 0.3);
+    }
+    .add-cart-btn:disabled {
+        background: #95a5a6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+    
+    /* Search section responsive */
+    .search-section {
+        box-sizing: border-box;
+    }
+    .search-section > div {
+        box-sizing: border-box;
+    }
+    
+    /* Credit display responsive */
+    .credit-display {
+        transition: all 0.3s ease;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .logout-container {
+            flex-wrap: wrap !important;
+            justify-content: flex-end !important;
+        }
+        .credit-display {
+            order: 3;
+            margin-right: 0 !important;
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        .search-section {
+            flex-direction: column !important;
+            gap: 15px !important;
+        }
+        .search-section > div {
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+        .search-section {
+            grid-template-columns: 1fr !important;
+        }
+        .search-section label {
+            font-size: 0.9em;
+        }
+        .search-section input, .search-section select, .search-section button {
+            font-size: 0.9em;
+            padding: 10px 14px !important;
+        }
+        .search-section div[style*="display:flex"] {
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+        .search-section div[style*="display:flex"] input {
+            min-width: 100% !important;
+        }
+        .search-section span {
+            display: none;
+        }
+    @media (max-width: 768px) {
+        .cart-list {
+            grid-template-columns: 1fr;
+            gap: 15px;
+            padding: 0 5px;
+        }
+        .cart-item {
+            flex-direction: column;
+            text-align: center;
+            gap: 12px;
+        }
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            align-self: center;
+        }
+        .cart-info h2 {
+            font-size: 1em;
+            white-space: normal;
+            text-overflow: initial;
+        }
+        .cart-info p {
+            white-space: normal;
+            text-overflow: initial;
+        }
+        .cart-actions {
+            flex-direction: row;
+            justify-content: center;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .search-section {
+            padding: 15px !important;
+            margin-bottom: 20px !important;
+        }
+        .search-section input, .search-section select, .search-section button {
+            font-size: 0.85em;
+            padding: 8px 12px !important;
+        }
+        .cart-item {
+            padding: 15px;
+        }
+        .add-cart-btn {
+            font-size: 0.8em;
+            padding: 6px 12px;
+        }
+    }
+    </style>
+    <!-- Modal Popup -->
+    <div id="itemModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.25);z-index:999;align-items:center;justify-content:center;">
+        <div id="modalContent" style="background:#fff;padding:32px 24px;border-radius:16px;max-width:400px;width:90vw;box-shadow:0 8px 32px rgba(0,0,0,0.18);position:relative;">
+            <button id="closeModalBtn" style="position:absolute;top:12px;right:12px;background:#e74c3c;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">&times;</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    
+    // ฟังก์ชันแสดง modal เลือกจำนวน
+    function showQuantityModal(equipmentId, equipmentName, remainingAmount, equipmentPrice = 0) {
+        const modal = document.getElementById('itemModal');
+        const modalBody = document.getElementById('modalBody');
+        
+        const maxQuantity = Math.min(remainingAmount || 10, 10); // จำกัดสูงสุด 10 หรือจำนวนที่เหลือ
+        let optionsHtml = '';
+        for (let i = 1; i <= maxQuantity; i++) {
+            const totalPrice = equipmentPrice * i;
+            optionsHtml += `<option value="${i}">${i} ชิ้น (฿${totalPrice.toLocaleString('th-TH', {minimumFractionDigits: 2})})</option>`;
+        }
+        
+        modalBody.innerHTML = `
+            <div style="text-align:center;">
+                <h3 style="margin:0 0 16px 0;">เลือกจำนวนที่ต้องการยืม</h3>
+                <p style="margin-bottom:16px;font-weight:600;">${equipmentName}</p>
+                <p style="color:#666;margin-bottom:8px;">คงเหลือ: ${remainingAmount || '-'} ชิ้น</p>
+                <p style="color:#27ae60;margin-bottom:16px;font-weight:600;">ราคาต่อชิ้น: ฿${equipmentPrice.toLocaleString('th-TH', {minimumFractionDigits: 2})}</p>
+                <select id="quantitySelect" style="padding:8px;border:1px solid #ddd;border-radius:4px;font-size:1em;margin-bottom:16px;width:100%;max-width:300px;">
+                    ${optionsHtml}
+                </select>
+                <div id="creditWarning" style="color:#e74c3c;margin-bottom:16px;display:none;">
+                    <i class="bi bi-exclamation-triangle"></i> เครดิตไม่เพียงพอ
+                </div>
+                <br>
+                <button id="confirmQuantityBtn" style="padding:10px 20px;background:#27ae60;color:#fff;border:none;border-radius:6px;margin-right:8px;cursor:pointer;">ยืนยัน</button>
+                <button id="cancelQuantityBtn" style="padding:10px 20px;background:#95a5a6;color:#fff;border:none;border-radius:6px;cursor:pointer;">ยกเลิก</button>
+            </div>
+        `;
+        
+        modal.style.display = 'flex';
+        
+        // ตรวจสอบ credit เมื่อเปลี่ยนจำนวน
+        async function checkCredit() {
+            const quantity = parseInt(document.getElementById('quantitySelect').value);
+            const totalPrice = equipmentPrice * quantity;
+            
+            try {
+                const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+                const response = await fetch('../backend/get_user_credit.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                
+                const result = await response.json();
+                const creditWarning = document.getElementById('creditWarning');
+                const confirmBtn = document.getElementById('confirmQuantityBtn');
+                
+                if (result.success && result.credit >= totalPrice) {
+                    creditWarning.style.display = 'none';
+                    confirmBtn.disabled = false;
+                    confirmBtn.style.background = '#27ae60';
+                    confirmBtn.style.cursor = 'pointer';
+                } else {
+                    creditWarning.style.display = 'block';
+                    confirmBtn.disabled = true;
+                    confirmBtn.style.background = '#95a5a6';
+                    confirmBtn.style.cursor = 'not-allowed';
+                }
+            } catch (error) {
+                console.error('Error checking credit:', error);
+            }
+        }
+        
+        // เรียกตรวจสอบ credit ทันที
+        checkCredit();
+        
+        // ตรวจสอบ credit เมื่อเปลี่ยนจำนวน
+        document.getElementById('quantitySelect').addEventListener('change', checkCredit);
+        
+        // Event handlers
+        document.getElementById('confirmQuantityBtn').onclick = function() {
+            if (!this.disabled) {
+                const quantity = document.getElementById('quantitySelect').value;
+                modal.style.display = 'none';
+                addToCartBackend(equipmentId, equipmentName, quantity, equipmentPrice);
+            }
+        };
+        
+        document.getElementById('cancelQuantityBtn').onclick = function() {
+            modal.style.display = 'none';
+        };
+    }
+    
+    // ฟังก์ชันเพิ่มอุปกรณ์เข้ารถเข็นผ่าน backend
+    async function addToCartBackend(equipmentId, equipmentName, quantity = 1, equipmentPrice = 0) {
+        try {
+            console.log('Adding to cart:', { equipmentId, equipmentName, quantity, equipmentPrice });
+            
+            // ตรวจสอบ user_id
+            const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+            if (!userId) {
+                alert('กรุณาเข้าสู่ระบบ');
+                window.location.href = '/frontend/login.html';
+                return;
+            }
+            
+            // ตรวจสอบ credit ก่อนเพิ่มเข้าตะกร้า
+            const totalPrice = equipmentPrice * quantity;
+            const creditResponse = await fetch('../backend/get_user_credit.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId })
+            });
+            
+            const creditResult = await creditResponse.json();
+            if (!creditResult.success || creditResult.credit < totalPrice) {
+                alert(`เครดิตไม่เพียงพอ\nต้องการ: ฿${totalPrice.toLocaleString('th-TH', {minimumFractionDigits: 2})}\nคงเหลือ: ฿${creditResult.formatted_credit || '0.00'}`);
+                return;
+            }
+            
+            // เพิ่มอุปกรณ์เข้ารถเข็นผ่าน backend
+            const requestData = {
+                equipment_id: equipmentId,
+                borrow_amount: quantity,
+                user_id: userId,
+                equipment_price: equipmentPrice
+            };
+            
+            console.log('Request data:', requestData);
+            
+            const response = await fetch('../backend/cart.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            console.log('Server response:', result);
+            
+            if (result.success) {
+                // แสดงเอฟเฟกต์ cart สั่น
+                const cartIcon = document.getElementById('floatingCart');
+                cartIcon.style.boxShadow = '0 4px 24px #27ae60a0';
+                cartIcon.animate([
+                    { transform: 'scale(1)' },
+                    { transform: 'scale(1.12)' },
+                    { transform: 'scale(0.95)' },
+                    { transform: 'scale(1)' }
+                ], { duration: 350 });
+                setTimeout(()=>{cartIcon.style.boxShadow = '0 2px 12px rgba(39,174,96,0.13)';}, 400);
+                
+                // อัปเดต badge แสดงจำนวน
+                updateCartBadge();
+                
+                // อัปเดต credit display
+                loadUserCredit();
+                
+                // แสดง modal รถเข็น
+                showCartModal();
+            } else {
+                console.error('Failed to add to cart:', result);
+                alert('เกิดข้อผิดพลาดในการเพิ่มอุปกรณ์เข้ารถเข็น: ' + (result.message || 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('Error adding to cart:', error);
+            console.error('Error details:', {
+                message: error.message,
+                stack: error.stack
+            });
+            alert('เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์: ' + error.message);
+        }
+    }
+    
+    // ฟังก์ชันอัปเดตจำนวนรายการในตะกร้า
+    async function updateCartBadge() {
+        try {
+            const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+            if (!userId) return;
+            
+            const response = await fetch(`../backend/cart.php?user_id=${userId}`);
+            const cartItems = await response.json();
+            
+            const badge = document.getElementById('cartBadge');
+            if (Array.isArray(cartItems) && cartItems.length > 0) {
+                badge.textContent = cartItems.length;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Error updating cart badge:', error);
+        }
+    }
+
+    // ฟังก์ชันอัปเดตวันที่คืน
+    async function updateReturnDate(cartId, returnDate) {
+        try {
+            if (!returnDate) {
+                console.log('ไม่ได้เลือกวันที่');
+                return;
+            }
+
+            // ตรวจสอบว่าวันที่ไม่น้อยกว่าวันถัดไป
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const selectedDate = new Date(returnDate);
+            
+            if (selectedDate < tomorrow) {
+                alert('กรุณาเลือกวันที่อย่างน้อย 1 วันจากวันนี้');
+                // รีเซ็ตวันที่
+                const input = document.querySelector(`.return-date-input[data-id="${cartId}"]`);
+                if (input) input.value = '';
+                return;
+            }
+
+            const response = await fetch('../backend/cart.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    action: 'update_return_date', 
+                    id: cartId, 
+                    return_date: returnDate 
+                })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                console.log('อัปเดตวันที่คืนสำเร็จ');
+                // แสดงข้อความยืนยันสั้นๆ
+                const input = document.querySelector(`.return-date-input[data-id="${cartId}"]`);
+                if (input) {
+                    const originalBorder = input.style.borderColor;
+                    input.style.borderColor = '#28a745';
+                    input.style.backgroundColor = '#f0fff4';
+                    
+                    setTimeout(() => {
+                        input.style.borderColor = originalBorder;
+                        input.style.backgroundColor = 'white';
+                    }, 1500);
+                }
+            } else {
+                alert('เกิดข้อผิดพลาด: ' + (result.message || 'ไม่สามารถอัปเดตวันที่ได้'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('เกิดข้อผิดพลาดในการอัปเดตวันที่คืน');
+        }
+    }
+
+    // ฟังก์ชันแสดง modal ตะกร้า (ดึงข้อมูลจริงจาก backend)
+    async function showCartModal() {
+        const modal = document.getElementById('cartModal');
+        const body = document.getElementById('cartModalBody');
+        body.innerHTML = '<div style="text-align:center;color:#888;">กำลังโหลด...</div>';
+        try {
+            // ตรวจสอบ user_id
+            const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+            if (!userId) {
+                alert('กรุณาเข้าสู่ระบบ');
+                window.location.href = '/frontend/login.html';
+                return;
+            }
+            
+            const res = await fetch(`../backend/cart.php?user_id=${userId}`);
+            const cartItems = await res.json();
+                if (!Array.isArray(cartItems) || cartItems.length === 0) {
+                    body.innerHTML = '<p style="text-align:center;color:#888;">ไม่มีรายการในตะกร้า</p>';
+                } else {
+                    const formatCurrency = (val) => {
+                        const num = Number(val);
+                        const safe = Number.isFinite(num) ? num : 0;
+                        return safe.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    };
+
+                    const grandTotal = cartItems.reduce((sum, item) => {
+                        const qty = parseInt(item.borrow_amount || 0, 10) || 0;
+                        const unit = parseFloat(item.price || 0) || 0;
+                        return sum + (qty * unit);
+                    }, 0);
+
+                    body.innerHTML = `
+                    <ul style="padding-left:0;list-style:none;">` + cartItems.map(item => `
+                        <li style=\"display:block;margin-bottom:16px;padding:12px;border:1px solid #e0e0e0;border-radius:12px;background:#f9f9f9;\">
+                            <div style=\"display:flex;align-items:center;margin-bottom:12px;\">
+                                <img src=\"../backend/uploads/${item.image || 'default.png'}\" style=\"width:50px;height:50px;object-fit:cover;border-radius:8px;margin-right:15px;\">
+                                <div style=\"flex:1;\">
+                                    <div style=\"font-weight:600;font-size:1.1em;color:#333;\">${item.name}</div>
+                                    <div style=\"font-size:0.9em;color:#666;margin-top:2px;\">ประเภท: ${item.type || 'ไม่ระบุ'}</div>
+                                    <div style=\"font-size:0.9em;color:#666;margin-top:2px;\">จำนวน: <span id=\"quantity-${item.id}\" style=\"font-weight:500;color:#27ae60;\">${item.borrow_amount}</span></div>
+                                    <div style=\"font-size:0.9em;color:#666;margin-top:2px;\">ราคาต่อชิ้น: <span style=\"font-weight:600;color:#2c3e50;\">฿${formatCurrency(item.price || 0)}</span></div>
+                                    <div style=\"font-size:0.9em;color:#666;margin-top:2px;\">รวม: <span style=\"font-weight:700;color:#27ae60;\">฿${formatCurrency((parseFloat(item.price || 0) || 0) * (parseInt(item.borrow_amount || 0, 10) || 0))}</span></div>
+                                </div>
+                                <div style=\"display:flex;gap:6px;\">
+                                    <button class='edit-quantity-btn' data-id='${item.id}' data-current='${item.borrow_amount}' style=\"padding:6px 12px;background:#f39c12;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.85em;font-weight:500;\" title=\"แก้ไขจำนวน\">แก้ไข</button>
+                                    <button class='remove-cart-item-btn' data-id='${item.id}' style=\"padding:6px 12px;background:#e74c3c;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.85em;font-weight:500;\" title=\"ลบออกจากตะกร้า\">ลบ</button>
+                                </div>
+                            </div>
+                        </li>`).join('') + '</ul>' + 
+                    '<div style="margin-top:10px;padding:14px 12px;border:1px solid #e0e0e0;border-radius:12px;background:#ffffff;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
+                        + '<div style="color:#333;font-weight:700;">ราคารวมทั้งหมด</div>'
+                        + '<div style="color:#27ae60;font-weight:800;font-size:1.1em;">฿' + formatCurrency(grandTotal) + '</div>'
+                    + '</div>' +
+                    '<div style="text-align:center;margin-top:20px;padding-top:15px;border-top:1px solid #e0e0e0;">' +
+                    '<button id="confirmBorrowBtn" style="padding:12px 30px;background:#27ae60;color:#fff;border:none;border-radius:8px;font-size:1.1em;cursor:pointer;font-weight:500;">ยืนยันการยืม</button>' +
+                    '</div>';
+                    // Add event listeners for edit and delete buttons
+                    setTimeout(() => {
+                        // Event listeners for edit quantity buttons
+                        document.querySelectorAll('.edit-quantity-btn').forEach(btn => {
+                            btn.onclick = async function() {
+                                const cartId = this.getAttribute('data-id');
+                                const currentQuantity = this.getAttribute('data-current');
+                                
+                                const newQuantity = prompt('แก้ไขจำนวน:', currentQuantity);
+                                if (newQuantity && newQuantity > 0 && newQuantity != currentQuantity) {
+                                    try {
+                                        const res = await fetch('../backend/cart.php', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ 
+                                                action: 'update_quantity', 
+                                                id: cartId, 
+                                                borrow_amount: newQuantity 
+                                            })
+                                        });
+                                        const result = await res.json();
+                                        if (result.success) {
+                                            showCartModal(); // reload modal
+                                        } else {
+                                            alert(result.message || 'เกิดข้อผิดพลาดในการแก้ไข');
+                                        }
+                                    } catch (err) {
+                                        alert('เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์');
+                                    }
+                                }
+                            };
+                        });
+                        
+                        // Event listener for confirm borrow button
+                        const confirmBorrowBtn = document.getElementById('confirmBorrowBtn');
+                        if (confirmBorrowBtn) {
+                            confirmBorrowBtn.onclick = async function() {
+                                // Check if this is an edit request
+                                const isEditRequest = localStorage.getItem('editRequestId');
+                                
+                                let confirmMessage = '';
+                                if (isEditRequest) {
+                                    confirmMessage = 'ยืนยันการแก้ไขคำขอยืมอุปกรณ์หรือไม่?';
+                                } else {
+                                    confirmMessage = `⚠️ ยืนยันส่งคำขอยืมอุปกรณ์?\n\n💰 ราคารวมทั้งหมด: ฿${formatCurrency(grandTotal)}\n💳 เครดิตจะถูกหักทันทีตามราคาอุปกรณ์\n\n✅ คุณสามารถยกเลิกและได้เครดิตคืนได้\n❌ หากไม่คืนอุปกรณ์ เครดิตจะไม่ถูกคืน`;
+                                }
+                                
+                                if (!confirm(confirmMessage)) return;
+                                
+                                try {
+                                    const requestData = { 
+                                        action: isEditRequest ? 'update_request' : 'submit_request' 
+                                    };
+                                    
+                                    // เพิ่ม user_id
+                                    const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+                                    if (userId) {
+                                        requestData.user_id = userId;
+                                    }
+                                    
+                                    // Add request ID for edit requests
+                                    if (isEditRequest) {
+                                        requestData.request_id = isEditRequest;
+                                    }
+                                    
+                                    console.log('Sending request data:', requestData);
+                                    
+                                    const res = await fetch('../backend/submit_borrow_request.php', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify(requestData)
+                                    });
+                                    
+                                    console.log('Response status:', res.status);
+                                    console.log('Response headers:', res.headers);
+                                    
+                                    if (!res.ok) {
+                                        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                                    }
+                                    
+                                    const responseText = await res.text();
+                                    console.log('Raw response:', responseText);
+                                    
+                                    let result;
+                                    try {
+                                        result = JSON.parse(responseText);
+                                    } catch (parseError) {
+                                        console.error('JSON parse error:', parseError);
+                                        console.error('Response text:', responseText);
+                                        throw new Error('เซิร์ฟเวอร์ส่งกลับข้อมูลที่ไม่ถูกต้อง');
+                                    }
+                                    
+                                    if (result.success) {
+                                        let successMessage = '';
+                                        if (isEditRequest) {
+                                            successMessage = 'แก้ไขคำขอยืมสำเร็จ! รอการอนุมัติใหม่จากเจ้าหน้าที่';
+                                        } else {
+                                            successMessage = 'ส่งคำขอยืมสำเร็จ!\n\n✅ หักเครดิตแล้ว: ฿' + (result.total_cost ? result.total_cost.toFixed(2) : '0.00');
+                                            if (result.new_credit !== undefined) {
+                                                successMessage += '\n💰 เครดิตคงเหลือ: ฿' + result.new_credit.toFixed(2);
+                                            }
+                                            successMessage += '\n\n💡 หากยกเลิกคำขอ เครดิตจะถูกคืนให้';
+                                        }
+                                        alert(successMessage);
+                                        
+                                        // อัปเดตเครดิตแสดงผล
+                                        if (result.new_credit !== undefined) {
+                                            document.getElementById('userCredit').textContent = '฿' + result.new_credit.toFixed(2);
+                                        }
+                                        
+                                        // Clear edit request flags
+                                        if (isEditRequest) {
+                                            localStorage.removeItem('editRequestId');
+                                            localStorage.removeItem('editRequestData');
+                                        }
+                                        
+                                        document.getElementById('cartModal').style.display = 'none';
+                                        showCartModal(); // refresh cart
+                                    } else {
+                                        // แสดงข้อความแจ้งเตือนถ้าเครดิตไม่พอ
+                                        if (result.required_credit && result.current_credit) {
+                                            const shortage = result.shortage || 0;
+                                            alert(`เครดิตไม่เพียงพอ!\n\nต้องการ: ฿${result.required_credit.toFixed(2)}\nมีอยู่: ฿${result.current_credit.toFixed(2)}\nขาด: ฿${shortage.toFixed(2)}\n\n💡 กรุณาเติมเครดิตหรือลดจำนวนอุปกรณ์`);
+                                        } else {
+                                            alert(result.message || 'เกิดข้อผิดพลาดในการส่งคำขอ');
+                                        }
+                                    }
+                                } catch (err) {
+                                    console.error('Error during request submission:', err);
+                                    alert('เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์:\n' + err.message + '\n\nกรุณาตรวจสอบ Console สำหรับรายละเอียดเพิ่มเติม');
+                                }
+                            };
+                        }
+                        
+                        // Event listeners for delete buttons
+                        document.querySelectorAll('.remove-cart-item-btn').forEach(btn => {
+                            btn.onclick = async function() {
+                                if (!confirm('ต้องการลบรายการนี้ออกจากตะกร้าหรือไม่?')) return;
+                                const cartId = this.getAttribute('data-id');
+                                try {
+                                    const res = await fetch('../backend/cart.php', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ action: 'delete', id: cartId })
+                                    });
+                                    const result = await res.json();
+                                    if (result.success) {
+                                        showCartModal(); // reload modal
+                                    } else {
+                                        alert(result.message || 'เกิดข้อผิดพลาดในการลบ');
+                                    }
+                                } catch (err) {
+                                    alert('เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์');
+                                }
+                            };
+                        });
+                    }, 100);
+            }
+        } catch (err) {
+            body.innerHTML = '<p style="color:#e74c3c;text-align:center;">เกิดข้อผิดพลาดในการโหลดข้อมูล</p>';
+        }
+        modal.style.display = 'flex';
+    }
+    
+    document.getElementById('floatingCart').onclick = showCartModal;
+    
+    document.getElementById('closeCartModalBtn').onclick = function() {
+        document.getElementById('cartModal').style.display = 'none';
+    };
+    
+    document.getElementById('cartModal').onclick = function(e) {
+        if (e.target === this) this.style.display = 'none';
+    };
+    // ตกแต่ง Topbar และปุ่ม logout เหมือน index.html
+    document.addEventListener('DOMContentLoaded', function() {
+        checkUserRole(); // เพิ่มการตรวจสอบ role
+        checkEditingRequest(); // ตรวจสอบการแก้ไขคำขอ
+        const topbar = document.querySelector('.topbar');
+        Object.assign(topbar.style, {
+            width: '100%',
+            maxWidth: '100vw',
+            minHeight: '70px',
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            boxShadow: '0 4px 20px rgba(102, 126, 234, 0.3)',
+            padding: '0 30px',
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            zIndex: '1000',
+            boxSizing: 'border-box',
+            backdropFilter: 'blur(10px)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+        });
+        
+        const menuGroup = document.querySelector('.topbar .menu-group');
+        Object.assign(menuGroup.style, {
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '8px'
+        });
+
+        // Style สำหรับ logout container
+        const logoutContainer = document.querySelector('.logout-container');
+        if (logoutContainer) {
+            Object.assign(logoutContainer.style, {
+                marginLeft: 'auto',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px'
+            });
+        }
+
+        // Style สำหรับปุ่มแก้ไขข้อมูล
+        const editProfileBtn = document.querySelector('.btn-edit-profile');
+        if (editProfileBtn) {
+            Object.assign(editProfileBtn.style, {
+                padding: '10px 20px',
+                borderRadius: '25px',
+                fontSize: '0.9em',
+                color: '#fff',
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)',
+                fontWeight: '500'
+            });
+        }
+
+        // Style สำหรับ credit display
+        const creditDisplay = document.querySelector('.credit-display');
+        if (creditDisplay) {
+            creditDisplay.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px) scale(1.05)';
+                this.style.boxShadow = '0 6px 20px rgba(40, 167, 69, 0.4)';
+            });
+            
+            creditDisplay.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+                this.style.boxShadow = '0 2px 10px rgba(40, 167, 69, 0.3)';
+            });
+        }
+
+        // Style สำหรับปุ่ม logout
+        const logoutBtn = document.querySelector('.btn-logout');
+        if (logoutBtn) {
+            Object.assign(logoutBtn.style, {
+                padding: '10px 20px',
+                borderRadius: '25px',
+                fontSize: '0.9em',
+                color: '#fff',
+                background: 'linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                cursor: 'pointer',
+                fontWeight: '500',
+                transition: 'all 0.3s ease',
+                backdropFilter: 'blur(10px)',
+                boxShadow: '0 2px 10px rgba(255, 107, 107, 0.3)'
+            });
+            
+            logoutBtn.addEventListener('mouseenter', function() {
+                logoutBtn.style.transform = 'translateY(-2px) scale(1.05)';
+                logoutBtn.style.boxShadow = '0 6px 20px rgba(255, 107, 107, 0.5)';
+            });
+            
+            logoutBtn.addEventListener('mouseleave', function() {
+                logoutBtn.style.transform = 'translateY(0) scale(1)';
+                logoutBtn.style.boxShadow = '0 2px 10px rgba(255, 107, 107, 0.3)';
+            });
+        }
+        
+        const menuLinks = document.querySelectorAll('.topbar a');
+        menuLinks.forEach(link => {
+            Object.assign(link.style, {
+                padding: '12px 24px',
+                borderRadius: '25px',
+                fontSize: '0.95em',
+                color: '#fff',
+                textDecoration: 'none',
+                fontWeight: '500',
+                background: 'rgba(255, 255, 255, 0.15)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                transition: 'all 0.3s ease',
+                margin: '0 4px'
+            });
+            
+            // เพิ่มสีเฉพาะสำหรับแต่ละเมนู
+            if (link.classList.contains('menu-home')) {
+                link.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                link.style.border = '1px solid rgba(255, 255, 255, 0.3)';
+            }
+            if (link.classList.contains('menu-cart')) {
+                link.style.background = 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)';
+            }
+            if (link.classList.contains('menu-borrow')) {
+                link.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+            }
+            if (link.classList.contains('menu-admin')) {
+                link.style.background = 'linear-gradient(135deg, #ff6b6b 0%, #feca57 100%)';
+            }
+            
+            link.addEventListener('mouseenter', function() {
+                link.style.transform = 'translateY(-2px) scale(1.05)';
+                link.style.boxShadow = '0 8px 25px rgba(0, 0, 0, 0.3)';
+            });
+            link.addEventListener('mouseleave', function() {
+                link.style.transform = 'translateY(0) scale(1)';
+                link.style.boxShadow = 'none';
+            });
+        });
+    });
+    
+    // ฟังก์ชัน render รถเข็นจาก backend/cart.php
+    async function renderCart() {
+        const cartList = document.getElementById('cartList');
+        const searchInput = document.getElementById('searchInput');
+        const pagination = document.getElementById('pagination');
+        cartList.innerHTML = '';
+        pagination.innerHTML = '';
+        try {
+            // เปลี่ยนจาก list_equipment.php เป็น cart.php สำหรับดึงรายการอุปกรณ์ทั้งหมด
+            // หรือสร้าง API ใหม่ สำหรับแสดงอุปกรณ์ทั้งหมดในหน้า cart
+            const res = await fetch('../backend/create_new.php?action=list', { cache: 'no-store' });
+            const data = await res.json();
+            if (!Array.isArray(data) || data.length === 0) {
+                cartList.innerHTML = '<p>ไม่มีอุปกรณ์</p>';
+                return;
+            }
+
+            // Refresh type filter based on latest equipment data
+            window.cartEquipmentData = data;
+            updateTypeOptions();
+            // แสดงแต่ละอุปกรณ์เป็นแถวแยกกัน พร้อมปุ่มเพิ่มลงรถเข็น
+            function showModal(equipment) {
+                const modal = document.getElementById('itemModal');
+                const modalBody = document.getElementById('modalBody');
+                modalBody.innerHTML = `
+                    <div style="text-align:center;">
+                        <img src="../backend/uploads/${equipment.image || 'default.png'}" alt="รูปภาพอุปกรณ์" style="width:120px;height:120px;object-fit:cover;border-radius:12px;background:#f5f5f5;margin-bottom:16px;">
+                        <h2 style="margin:0 0 8px 0;">${equipment.name || 'ไม่ระบุชื่อ'}</h2>
+                        ${equipment.name_en ? `<p style="color:#666;margin:-4px 0 8px 0;">${equipment.name_en}</p>` : ''}
+                        <p style="color:#666;margin-bottom:8px;">ประเภท: ${equipment.type || 'ไม่ระบุ'}</p>
+                        <p>คงเหลือ: ${equipment.remaining_amount || '-'}</p>
+                        <button id="modalAddCartBtn" style="margin-top:18px;padding:10px 28px;background:#27ae60;color:#fff;border:none;border-radius:8px;font-size:1em;cursor:pointer;">เพิ่มลงรถเข็น</button>
+                    </div>
+                `;
+                modal.style.display = 'flex';
+                document.getElementById('modalAddCartBtn').onclick = function() {
+                    modal.style.display = 'none';
+                    showQuantityModal(equipment.id, equipment.name, equipment.remaining_amount, equipment.price || 0);
+                };
+            }
+
+            function normalizeForSearch(value) {
+                const str = (value ?? '').toString().toLowerCase();
+                // Normalize accents for latin text; keep Thai characters
+                const normalized = str.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+                return normalized.replace(/[^0-9a-zก-๙]+/g, ' ').trim();
+            }
+
+            // แสดงแต่ละอุปกรณ์เป็นช่องแยก (card/grid) ในหน้า cart.html
+            function filterAndRender() {
+                cartList.innerHTML = '';
+                pagination.innerHTML = '';
+                const keywordRaw = (searchInput.value || '').trim();
+                const keyword = normalizeForSearch(keywordRaw);
+                const keywordNoSpace = keyword.replace(/\s+/g, '');
+                const typeFilter = document.getElementById('typeFilter').value;
+                let found = false;
+                // Filter equipment
+                const filtered = data.filter(equipment => {
+                    const searchable = normalizeForSearch([
+                        equipment.name,
+                        equipment.name_en,
+                        equipment.type,
+                        equipment.asset_kind,
+                        getEquipmentCategory(equipment.type || '')
+                    ].filter(Boolean).join(' '));
+                    const searchableNoSpace = searchable.replace(/\s+/g, '');
+                    const matchKeyword = !keyword || searchable.includes(keyword) || searchableNoSpace.includes(keywordNoSpace);
+                    const matchType = !typeFilter || (equipment.type && equipment.type === typeFilter);
+                    return matchKeyword && matchType;
+                });
+                // Pagination logic
+                let page = window.cartPage || 1;
+                const pageSize = 8; // ลดจาก 10 เป็น 8 เพื่อให้ดูสวยงาม
+                const totalPages = Math.ceil(filtered.length / pageSize);
+                if (page > totalPages) page = totalPages;
+                if (page < 1) page = 1;
+                window.cartPage = page;
+                const startIdx = (page - 1) * pageSize;
+                const endIdx = startIdx + pageSize;
+                const pageItems = filtered.slice(startIdx, endIdx);
+                
+                // สร้าง grid layout แบบใหม่
+                pageItems.forEach(equipment => {
+                    found = true;
+                    const div = document.createElement('div');
+                    div.className = 'cart-row';
+                    div.setAttribute('data-type', equipment.type || '');
+                    const assetKindRaw = (equipment.asset_kind ?? '').toString().trim();
+                    const assetKind = (assetKindRaw === 'ครุภัณฑ์' || assetKindRaw === 'วัสดุ' || assetKindRaw === 'ชุดอุปกรณ์แลป') ? assetKindRaw : '';
+                    div.setAttribute('data-category', assetKind || getEquipmentCategory(equipment.type || ''));
+                    
+                    div.innerHTML = `
+                        <div class="cart-item">
+                            <img src="../backend/uploads/${equipment.image || 'default.png'}" alt="รูปภาพอุปกรณ์">
+                            <div class="cart-info">
+                                <h2 title="${equipment.name || 'ไม่ระบุชื่อ'}">${equipment.name || 'ไม่ระบุชื่อ'}</h2>
+                                ${equipment.name_en ? `<p style="margin:4px 0;color:#666;font-size:0.85rem;" title="${equipment.name_en}">${equipment.name_en}</p>` : ''}
+                                <p title="ประเภท: ${equipment.type || 'ไม่ระบุ'}">ประเภท: ${equipment.type || 'ไม่ระบุ'}</p>
+                                <p class="price-display">ราคา: ฿${parseFloat(equipment.price || 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}</p>
+                                <p>จำนวนทั้งหมด: ${equipment.total_amount || '-'}</p>
+                                <p>คงเหลือ: <span style="color: ${(equipment.remaining_amount || 0) > 0 ? '#27ae60' : '#e74c3c'}; font-weight: 600;">${equipment.remaining_amount || '-'}</span></p>
+                            </div>
+                            <div class="cart-actions">
+                                <button class="add-cart-btn" ${(equipment.remaining_amount || 0) <= 0 ? 'disabled style="background: #95a5a6; cursor: not-allowed;"' : ''}>
+                                    ${(equipment.remaining_amount || 0) <= 0 ? 'หมด' : 'เพิ่มลงรถเข็น'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // เพิ่ม event listener สำหรับปุ่มเพิ่มลงรถเข็น
+                    const addBtn = div.querySelector('.add-cart-btn');
+                    if ((equipment.remaining_amount || 0) > 0) {
+                        addBtn.onclick = function(e) {
+                            e.stopPropagation();
+                            showQuantityModal(equipment.id, equipment.name, equipment.remaining_amount, equipment.price || 0);
+                        };
+                    }
+                    
+                    cartList.appendChild(div);
+                });
+                // Pagination button
+                if (totalPages > 1) {
+                    const btnPrev = document.createElement('button');
+                    btnPrev.textContent = 'หน้าก่อนหน้า';
+                    btnPrev.style.margin = '0 8px 0 0';
+                    btnPrev.style.padding = '8px 18px';
+                    btnPrev.style.borderRadius = '8px';
+                    btnPrev.style.border = 'none';
+                    btnPrev.style.background = '#3498db';
+                    btnPrev.style.color = '#fff';
+                    btnPrev.style.fontSize = '1em';
+                    btnPrev.style.cursor = 'pointer';
+                    btnPrev.disabled = page === 1;
+                    btnPrev.onclick = function() {
+                        window.cartPage = page - 1;
+                        filterAndRender();
+                    };
+                    const btnNext = document.createElement('button');
+                    btnNext.textContent = 'หน้าถัดไป';
+                    btnNext.style.margin = '0 0 0 8px';
+                    btnNext.style.padding = '8px 18px';
+                    btnNext.style.borderRadius = '8px';
+                    btnNext.style.border = 'none';
+                    btnNext.style.background = '#27ae60';
+                    btnNext.style.color = '#fff';
+                    btnNext.style.fontSize = '1em';
+                    btnNext.style.cursor = 'pointer';
+                    btnNext.disabled = page === totalPages;
+                    btnNext.onclick = function() {
+                        window.cartPage = page + 1;
+                        filterAndRender();
+                    };
+                    pagination.appendChild(btnPrev);
+                    const pageInfo = document.createElement('span');
+                    pageInfo.textContent = ` หน้า ${page} / ${totalPages} `;
+                    pageInfo.style.fontSize = '1em';
+                    pageInfo.style.fontWeight = '500';
+                    pageInfo.style.color = '#222e3c';
+                    pagination.appendChild(pageInfo);
+                    pagination.appendChild(btnNext);
+                }
+                if (!found) {
+                    cartList.innerHTML = '<p>ไม่พบสิ่งของที่ค้นหา</p>';
+                }
+            }
+            filterAndRender();
+            searchInput.oninput = filterAndRender;
+            document.getElementById('typeFilter').onchange = filterAndRender;
+
+            // ปิด modal
+            document.getElementById('closeModalBtn').onclick = function() {
+                document.getElementById('itemModal').style.display = 'none';
+            };
+            document.getElementById('itemModal').onclick = function(e) {
+                if (e.target === this) this.style.display = 'none';
+            };
+        } catch (err) {
+            cartList.innerHTML = '<p>เกิดข้อผิดพลาดในการโหลดข้อมูลรถเข็น</p>';
+        }
+    }
+    
+    // โหลดข้อมูลเมื่อเปิดหน้า
+    document.addEventListener('DOMContentLoaded', async function() {
+        renderCart();
+        updateCartBadge(); // อัปเดตจำนวนรายการในตะกร้า
+        checkUserRole(); // ตรวจสอบสิทธิ์และแสดง Admin link
+        loadUserCredit(); // โหลด credit ของผู้ใช้
+        
+        // โหลดการแจ้งเตือน
+        loadNotifications();
+        
+        // ตั้งค่า interval สำหรับการแจ้งเตือน
+        notificationInterval = setInterval(loadNotifications, 15000);
+        
+        // Event listeners สำหรับการแจ้งเตือน
+        // ปิด dropdown เมื่อคลิกนอกพื้นที่
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('notificationDropdown');
+            if (!e.target.closest('.notification-bell')) {
+                dropdown.classList.remove('show');
+            }
+        });
+    });
+    
+    // ตรวจสอบการแก้ไขคำขอ
+    function checkEditingRequest() {
+        const editingRequestId = localStorage.getItem('editing_request_id');
+        const editingRequestData = localStorage.getItem('editing_request_data');
+        
+        if (editingRequestId && editingRequestData) {
+            try {
+                const requestData = JSON.parse(editingRequestData);
+                
+                // แสดงข้อความแจ้งเตือน
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-warning alert-dismissible fade show';
+                alertDiv.innerHTML = `
+                    <i class="bi bi-pencil-square me-2"></i>
+                    <strong>กำลังแก้ไขคำขอ #${editingRequestId}</strong><br>
+                    <small>คุณสามารถปรับเปลี่ยนรายการอุปกรณ์ได้ เมื่อเสร็จแล้วกดยืนยันการยืมใหม่</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                // แทรกข้อความที่ด้านบนของ container
+                const container = document.querySelector('.container');
+                container.insertBefore(alertDiv, container.firstChild);
+                
+                // โหลดรายการอุปกรณ์จากคำขอเก่า
+                loadRequestItems(requestData.items);
+                
+            } catch (error) {
+                console.error('Error parsing editing request data:', error);
+                // ลบข้อมูลที่เสียหาย
+                localStorage.removeItem('editing_request_id');
+                localStorage.removeItem('editing_request_data');
+            }
+        }
+    }
+    
+    // โหลดรายการอุปกรณ์จากคำขอเก่า
+    async function loadRequestItems(items) {
+        // ลบรายการในตะกร้าปัจจุบัน
+        try {
+            await fetch('../backend/cart.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'action=clear_cart'
+            });
+            
+            // เพิ่มรายการจากคำขอเก่าลงตะกร้า
+            for (const item of items) {
+                await fetch('../backend/cart.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `action=add&equipment_id=${item.equipment_id}&quantity=${item.quantity}`
+                });
+            }
+            
+            // รีเฟรชการแสดงผลตะกร้า
+            renderCartModal();
+            
+        } catch (error) {
+            console.error('Error loading request items:', error);
+        }
+    }
+    
+    // ฟังก์ชันตรวจสอบ role ของผู้ใช้
+    async function checkUserRole() {
+        try {
+            const storedUserId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+            const adminLink = document.getElementById('adminLink');
+            document.body.classList.remove('is-admin');
+            if (adminLink) adminLink.setAttribute('aria-hidden', 'true');
+
+            const response = await fetch('../backend/check_admin.php', { method: 'GET' });
+            if (!response.ok) return;
+
+            const data = await response.json();
+            if (!data || !data.success) return;
+
+            if (storedUserId && data.logged_in && String(data.user_id) !== String(storedUserId)) {
+                try { localStorage.clear(); } catch (e) {}
+                try { sessionStorage.clear(); } catch (e) {}
+                try {
+                    fetch('../backend/logout.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: '{}'
+                    }).catch(() => {});
+                } catch (e) {}
+                document.body.classList.remove('is-admin');
+                if (adminLink) adminLink.setAttribute('aria-hidden', 'true');
+                return;
+            }
+
+            const isVerifiedAdmin = !!(
+                data.logged_in &&
+                data.is_admin === true &&
+                String(data.role || '').toLowerCase() === 'admin' &&
+                storedUserId &&
+                String(data.user_id) === String(storedUserId)
+            );
+
+            document.body.classList.toggle('is-admin', isVerifiedAdmin);
+            if (adminLink) adminLink.setAttribute('aria-hidden', isVerifiedAdmin ? 'false' : 'true');
+
+            window.currentUserRole = String(data.role || 'student').toLowerCase();
+            try {
+                if (data.role) localStorage.setItem('user_role', data.role);
+                if (!data.logged_in) localStorage.removeItem('user_role');
+            } catch (e) {}
+        } catch (error) {
+            console.log('Error checking user role:', error);
+        }
+    }
+
+    // ฟังก์ชัน logout
+    // ฟังก์ชันแก้ไขข้อมูลผู้ใช้
+    function editProfile() {
+        window.location.href = 'profile.html';
+    }
+    
+    // ฟังก์ชันโหลด credit ของผู้ใช้
+    async function loadUserCredit() {
+        try {
+            const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+            if (!userId || userId === 'undefined' || userId === 'null') {
+                const creditEl = document.getElementById('userCredit');
+                if (creditEl) creditEl.textContent = '฿0.00';
+                return;
+            }
+
+            const response = await fetch('../backend/get_user_credit.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId })
+            });
+
+            const result = await response.json();
+            const creditEl = document.getElementById('userCredit');
+            if (!creditEl) return;
+
+            if (result && result.success) {
+                creditEl.textContent = '฿' + (result.formatted_credit ?? Number(result.credit ?? 0).toFixed(2));
+            } else {
+                creditEl.textContent = '฿0.00';
+            }
+        } catch (error) {
+            console.error('Error loading user credit:', error);
+        }
+    }
+    
+    // ฟังก์ชันแจ้งเตือน
+    let notificationInterval;
+    let hasUnreadNotifications = false;
+
+    // ฟังก์ชันโหลดการแจ้งเตือน
+    async function loadNotifications() {
+        try {
+            const userId = localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+            console.log('Loading notifications (session-based). Storage user_id:', userId);
+
+            const response = await fetch('../backend/notifications.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'action=get_notifications'
+            });
+
+            console.log('Response status:', response.status);
+            
+            const text = await response.text();
+            console.log('Raw response:', text);
+            
+            const data = JSON.parse(text);
+            console.log('Parsed data:', data);
+            
+            if (data.success) {
+                console.log('Found notifications:', data.notifications.length);
+                // ตรวจจับการแจ้งเตือนใหม่ก่อนอัปเดต UI
+                checkForNewNotificationsFromUpdate(data.notifications);
+                updateNotificationUI(data.notifications);
+                // แสดง popup ครั้งแรกเมื่อเข้าหน้า
+                checkForNewNotifications(data.notifications);
+            } else {
+                console.error('API error:', data.message);
+            }
+        } catch (error) {
+            console.error('Error loading notifications:', error);
+        }
+    }
+
+    function isNotificationRead(notification) {
+        const raw = notification?.is_read;
+        if (raw === true) return true;
+        if (raw === false) return false;
+        const num = Number(raw);
+        if (!Number.isNaN(num)) return num === 1;
+        const text = String(raw ?? '').toLowerCase();
+        return text === 'true' || text === 'read';
+    }
+
+    // ตัวแปรสำหรับระบบ popup
+    let hasShownInitialPopup = false;
+    let previousNotificationIds = [];
+
+    function getNotificationType(titleText) {
+        const t = String(titleText ?? '');
+        if (t.includes('อนุมัติ') || t.includes('✅')) return 'success';
+        if (t.includes('ปฏิเสธ') || t.includes('❌')) return 'danger';
+        if (t.includes('รอ') || t.includes('⏳')) return 'warning';
+        if (t.includes('คืน') || t.includes('📦')) return 'info';
+        return 'info';
+    }
+
+    function showNotificationPopup(notifications) {
+        const popup = document.getElementById('notificationPopup');
+        const popupBody = document.getElementById('notificationPopupBody');
+        if (!popup || !popupBody) return;
+
+        const top = (notifications || []).slice(0, 3);
+        popupBody.innerHTML = top.map(n => {
+            const title = String(n?.title ?? '');
+            const message = String(n?.message ?? '');
+            const type = getNotificationType(title);
+            return `
+                <div class="notification-popup-item ${type}" onclick="handleNotificationClick(${Number(n?.id)})" style="cursor:pointer;">
+                    <div class="notification-popup-title">${title}</div>
+                    <div class="notification-popup-message">${message}</div>
+                </div>
+            `;
+        }).join('');
+
+        popup.classList.add('show');
+        playNotificationSound();
+        animateNotificationBell();
+        setTimeout(() => closeNotificationPopup(), 5000);
+    }
+
+    function checkForNewNotifications(notifications) {
+        if (hasShownInitialPopup) return;
+        hasShownInitialPopup = true;
+        const unread = (notifications || []).filter(n => !isNotificationRead(n));
+        if (unread.length > 0) {
+            showNotificationPopup(unread);
+        }
+    }
+
+    function checkForNewNotificationsFromUpdate(notifications) {
+        const currentUnreadIds = (notifications || [])
+            .filter(n => !isNotificationRead(n))
+            .map(n => String(n?.id));
+
+        const newUnreadIds = currentUnreadIds.filter(id => !previousNotificationIds.includes(id));
+
+        if (newUnreadIds.length > 0 && hasShownInitialPopup) {
+            const newNotifs = (notifications || []).filter(n => newUnreadIds.includes(String(n?.id)) && !isNotificationRead(n));
+            if (newNotifs.length > 0) {
+                showNotificationPopup(newNotifs);
+            }
+        }
+
+        previousNotificationIds = [...currentUnreadIds];
+    }
+
+    function playNotificationSound() {
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.setValueAtTime(900, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(1100, audioContext.currentTime + 0.12);
+            gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.25);
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    function animateNotificationBell() {
+        const bellButton = document.querySelector('.btn-notification');
+        if (!bellButton) return;
+        bellButton.style.animation = 'bellShake 0.5s ease-in-out 3';
+        setTimeout(() => { bellButton.style.animation = ''; }, 2000);
+    }
+
+    // ฟังก์ชันอัปเดต UI การแจ้งเตือน
+    function updateNotificationUI(notifications) {
+        console.log('Updating notification UI with:', notifications);
+        
+        const countElement = document.getElementById('notificationCount');
+        const listElement = document.getElementById('notificationList');
+        
+        console.log('Count element:', countElement);
+        console.log('List element:', listElement);
+        
+        if (countElement) {
+            const unreadCount = notifications.filter(n => !isNotificationRead(n)).length;
+            console.log('Unread count:', unreadCount);
+            
+            if (unreadCount > 0) {
+                countElement.textContent = unreadCount;
+                countElement.classList.add('show');
+            } else {
+                countElement.textContent = '0';
+                countElement.classList.remove('show');
+            }
+        } else {
+            console.error('❌ Count element not found');
+        }
+        
+        if (listElement) {
+            if (notifications.length === 0) {
+                listElement.innerHTML = `
+                    <div class="notification-empty">
+                        <i class="bi bi-bell-slash"></i>
+                        <div>ไม่มีการแจ้งเตือนใหม่</div>
+                    </div>
+                `;
+            } else {
+                listElement.innerHTML = notifications.map(notification => {
+                    const isRead = isNotificationRead(notification);
+                    let notificationType = 'info';
+                    if (notification.title.includes('อนุมัติ') || notification.title.includes('✅')) {
+                        notificationType = 'success';
+                    } else if (notification.title.includes('ปฏิเสธ') || notification.title.includes('❌')) {
+                        notificationType = 'danger';
+                    } else if (notification.title.includes('รอ') || notification.title.includes('⏳')) {
+                        notificationType = 'warning';
+                    } else if (notification.title.includes('คืน') || notification.title.includes('📦')) {
+                        notificationType = 'info';
+                    }
+                    
+                    return `
+                        <div class="notification-item ${!isRead ? 'unread' : ''}"
+                             data-type="${notificationType}"
+                             data-id="${notification.id}"
+                             onclick="handleNotificationClick(${notification.id})">
+                            <div class="notification-content">
+                                <div class="notification-title">${notification.title}</div>
+                                <div class="notification-message">${notification.message}</div>
+                                <div class="notification-time">${formatDate(notification.created_at)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        } else {
+            console.error('❌ List element not found');
+        }
+    }
+
+    // ฟังก์ชันเมื่อกดที่การแจ้งเตือนใน cart.html
+    function handleNotificationClick(notificationId) {
+        try {
+            const role = (window.currentUserRole || 'student');
+            if (role === 'admin') {
+                window.location.href = 'ATR.html?request_id=' + encodeURIComponent(notificationId);
+            } else {
+                window.location.href = 'Borrow.html?request_id=' + encodeURIComponent(notificationId);
+            }
+        } catch (e) {
+            console.error('Error handling notification click in cart.html:', e);
+        }
+    }
+
+    // ฟังก์ชันแปลงสถานะเป็นข้อความ
+    function getStatusText(status) {
+        const statusMap = {
+            'pending': 'รอดำเนินการ',
+            'approved': 'อนุมัติแล้ว',
+            'borrowing': 'กำลังยืมอยู่',
+            'overdue': 'เกินกำหนด',
+            'rejected': 'ปฏิเสธ',
+            'returned': 'คืนแล้ว',
+            'cancelled': 'ยกเลิกแล้ว'
+        };
+        return statusMap[status] || status;
+    }
+
+    // ฟังก์ชันคำนวณเวลา
+    function getTimeAgo(dateString) {
+        const now = new Date();
+        const date = new Date(dateString);
+        const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMins / 60);
+        const diffDays = Math.floor(diffHours / 24);
+
+        if (diffMins < 1) return 'เมื่อสักครู่';
+        if (diffMins < 60) return `${diffMins} นาทีที่แล้ว`;
+        if (diffHours < 24) return `${diffHours} ชั่วโมงที่แล้ว`;
+        return `${diffDays} วันที่แล้ว`;
+    }
+
+    // ฟังก์ชันทำเครื่องหมายว่าอ่านแล้ว
+    async function markAsRead(notificationId) {
+        try {
+            const response = await fetch('../backend/notifications.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=mark_as_read&notification_id=${notificationId}`
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                loadNotifications();
+            }
+        } catch (error) {
+            console.error('Error marking notification as read:', error);
+        }
+    }
+
+    // ฟังก์ชันทำเครื่องหมายทั้งหมดว่าอ่านแล้ว
+    async function markAllAsRead() {
+        try {
+            const response = await fetch('../backend/notifications.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'action=mark_all_as_viewed'
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                loadNotifications();
+                document.getElementById('notificationDropdown').classList.remove('show');
+            }
+        } catch (error) {
+            console.error('Error marking all notifications as read:', error);
+        }
+    }
+
+    // ฟังก์ชันสำหรับสลับการแสดง notification dropdown (เหมือนใน index.html)
+    function toggleNotifications() {
+        const dropdown = document.getElementById('notificationDropdown');
+        const isOpening = !dropdown.classList.contains('show');
+        dropdown.classList.toggle('show');
+        if (isOpening) {
+            closeNotificationPopup();
+            loadNotifications();
+            // ทำเครื่องหมายว่าดูแล้วเมื่อผู้ใช้เปิด dropdown
+            markAllAsRead();
+        }
+    }
+
+    // ฟังก์ชันปิด popup
+    function closeNotificationPopup() {
+        const popup = document.getElementById('notificationPopup');
+        if (popup) {
+            popup.classList.remove('show');
+        }
+    }
+
+    // ฟอร์แมตวันที่
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffTime = Math.abs(now - date);
+        const diffMins = Math.floor(diffTime / (1000 * 60));
+        const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffMins < 1) {
+            return 'เมื่อสักครู่';
+        } else if (diffMins < 60) {
+            return `${diffMins} นาทีที่แล้ว`;
+        } else if (diffHours < 24) {
+            return `${diffHours} ชั่วโมงที่แล้ว`;
+        } else if (diffDays < 7) {
+            return `${diffDays} วันที่แล้ว`;
+        } else {
+            return date.toLocaleDateString('th-TH');
+        }
+    }
+    
+    function logout() {
+        if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
+            // ลบข้อมูล session และ localStorage
+            sessionStorage.clear();
+            localStorage.clear();
+            
+            // เรียก API logout ที่ backend
+            fetch('../backend/logout.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(() => {
+                // redirect ไปหน้า login
+                window.location.href = '/frontend/login.html';
+            })
+            .catch(error => {
+                console.error('Logout error:', error);
+                // แม้จะ error ก็ให้ redirect ไปหน้า login
+                window.location.href = '/frontend/login.html';
+            });
+        }
+    }
+
+    // Cache latest equipment list so type dropdown can be generated dynamically
+    window.cartEquipmentData = window.cartEquipmentData || [];
+
+    function getActiveCategoryFromTabs() {
+        const activeBtn = document.querySelector('.category-tabs .tab-btn.active');
+        const raw = activeBtn ? (activeBtn.getAttribute('data-category') || '') : '';
+        return raw.trim(); // '' means all
+    }
+    
+    // ฟังก์ชันอัปเดตตัวเลือกประเภทตามหมวดหมู่
+    function updateTypeOptions() {
+        const typeFilter = document.getElementById('typeFilter');
+        if (!typeFilter) return;
+
+        const previousValue = typeFilter.value;
+        const selectedCategory = getActiveCategoryFromTabs();
+        
+        // ล้างตัวเลือกเดิม
+        typeFilter.innerHTML = '<option value="">-- ทุกประเภท --</option>';
+
+        const allTypes = (Array.isArray(window.cartEquipmentData) ? window.cartEquipmentData : [])
+            .map(e => (e && e.type ? String(e.type).trim() : ''))
+            .filter(Boolean);
+
+        let options = Array.from(new Set(allTypes));
+        options.sort((a, b) => a.localeCompare(b, 'th'));
+
+        // Always show all distinct types (new types will appear automatically)
+        
+        // เพิ่มตัวเลือกใหม่
+        options.forEach(option => {
+            const optionElement = document.createElement('option');
+            optionElement.value = option;
+            optionElement.textContent = option;
+            typeFilter.appendChild(optionElement);
+        });
+
+        // Keep selection if still valid
+        if (previousValue && options.includes(previousValue)) {
+            typeFilter.value = previousValue;
+        }
+    }
+
+    // ฟังก์ชันล้างค่า filters
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        const categoryFilter = document.getElementById('categoryFilter');
+        const typeFilter = document.getElementById('typeFilter');
+        const minPrice = document.getElementById('minPrice');
+        const maxPrice = document.getElementById('maxPrice');
+
+        if (categoryFilter) categoryFilter.value = '';
+        if (typeFilter) typeFilter.value = '';
+        if (minPrice) minPrice.value = '';
+        if (maxPrice) maxPrice.value = '';
+        updateTypeOptions(); // อัปเดตตัวเลือกประเภท
+        loadEquipmentList(); // โหลดรายการใหม่
+    }
+    
+    // ฟังก์ชันโหลดรายการอุปกรณ์ใหม่
+    function loadEquipmentList() {
+        renderCart();
+    }
+    
+    // ฟังก์ชันกรองข้อมูล
+    function filterEquipment() {
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const typeFilter = document.getElementById('typeFilter');
+        const minPriceInput = document.getElementById('minPrice');
+        const maxPriceInput = document.getElementById('maxPrice');
+
+        const searchValue = (searchInput ? searchInput.value : '').toLowerCase();
+        const categoryValue = categoryFilter ? categoryFilter.value : '';
+        const typeValue = typeFilter ? typeFilter.value : '';
+        const minPrice = parseFloat(minPriceInput ? minPriceInput.value : '') || 0;
+        const maxPrice = parseFloat(maxPriceInput ? maxPriceInput.value : '') || Infinity;
+        
+        const cartItems = document.querySelectorAll('.cart-row');
+        
+        cartItems.forEach(item => {
+            // Use all visible text so search matches Thai/English names (name_en), type, etc.
+            const searchableText = (item.querySelector('.cart-info')?.textContent || '').toLowerCase();
+            const type = item.getAttribute('data-type') || '';
+            const category = item.getAttribute('data-category') || '';
+            const priceElement = item.querySelector('.price-display');
+            const priceText = priceElement ? priceElement.textContent : '0';
+            const price = parseFloat(priceText.replace(/[^\d.]/g, '')) || 0;
+            
+            const nameMatch = searchableText.includes(searchValue);
+            const categoryMatch = !categoryValue || category === categoryValue;
+            const typeMatch = !typeValue || type === typeValue;
+            const priceMatch = price >= minPrice && price <= maxPrice;
+            
+            if (nameMatch && categoryMatch && typeMatch && priceMatch) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+    
+    // ฟังก์ชันกำหนดหมวดหมู่จากประเภทอุปกรณ์
+    function getEquipmentCategory(type) {
+        const durableGoods = [
+            'Multimeter', 'Oscilloscope', 'Function Generator', 'Power Supply',
+            'Soldering Iron', 'Arduino', 'Raspberry Pi', 'Microcontroller',
+            'เครื่องมือวัด', 'อุปกรณ์ทดสอบ', 'เครื่องมือช่าง'
+        ];
+        
+        const materials = [
+            'IC (Integrated Circuit)', 'Breadboard', 'Resistor', 'Capacitor',
+            'LED', 'Transistor', 'Diode', 'Sensor', 'Jumper Wire', 
+            'PCB', 'Cable', 'สาย', 'ชิ้นส่วนอิเล็กทรอนิกส์', 'อื่นๆ'
+        ];
+        
+        if (durableGoods.includes(type)) {
+            return 'ครุภัณฑ์';
+        } else if (materials.includes(type)) {
+            return 'วัสดุ';
+        }
+        
+        // ถ้าไม่พบในรายการ ให้ลองจากชื่ออุปกรณ์
+        const typeLower = type.toLowerCase();
+        if (typeLower.includes('meter') || typeLower.includes('scope') || 
+            typeLower.includes('generator') || typeLower.includes('supply') ||
+            typeLower.includes('arduino') || typeLower.includes('raspberry') ||
+            typeLower.includes('เครื่อง') || typeLower.includes('มือ')) {
+            return 'ครุภัณฑ์';
+        } else {
+            return 'วัสดุ';
+        }
+    }
+
+    // เพิ่ม event listeners สำหรับ filter
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const typeFilter = document.getElementById('typeFilter');
+        const minPrice = document.getElementById('minPrice');
+        const maxPrice = document.getElementById('maxPrice');
+
+        if (searchInput) searchInput.addEventListener('input', filterEquipment);
+        if (categoryFilter) categoryFilter.addEventListener('change', filterEquipment);
+        if (typeFilter) typeFilter.addEventListener('change', filterEquipment);
+        if (minPrice) minPrice.addEventListener('input', filterEquipment);
+        if (maxPrice) maxPrice.addEventListener('input', filterEquipment);
+        
+        // เรียกใช้ updateTypeOptions เพื่อตั้งค่าเริ่มต้น
+        updateTypeOptions();
+    });
+
+    // Category tab switching for hardware equipment
+    function switchCategory(categoryType) {
+        // Remove active class from all tabs
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+            tab.classList.remove('active');
+            tab.style.background = '#ecf0f1';
+            tab.style.color = '#34495e';
+            tab.style.boxShadow = 'none';
+        });
+        
+        // Add active class to clicked tab (supports older inline onclick behavior)
+        const evt = (typeof event !== 'undefined' && event) ? event : (window.event || null);
+        const target = evt ? evt.target : null;
+        if (target) {
+            target.classList.add('active');
+            target.style.background = '#3498db';
+            target.style.color = 'white';
+            target.style.boxShadow = '0 2px 8px rgba(52, 152, 219, 0.3)';
+        }
+
+        // Refresh type options to match selected category
+        updateTypeOptions();
+
+        // Filter equipment rows based on category
+        const rows = document.querySelectorAll('.cart-row');
+        rows.forEach(row => {
+            const rowCategory = (row.getAttribute('data-category') || '').trim();
+            if (categoryType === 'all') {
+                row.style.display = 'block';
+                return;
+            }
+
+            row.style.display = (rowCategory === categoryType) ? 'block' : 'none';
+        });
+    }
+
+    // Add status badges to equipment cards
+    function addStatusBadges() {
+        const equipmentCards = document.querySelectorAll('.cart-item');
+        
+        equipmentCards.forEach(card => {
+            const cartInfo = card.querySelector('.cart-info');
+            if (cartInfo && !cartInfo.querySelector('.status-badge')) {
+                const remainingText = cartInfo.textContent;
+                const remainingMatch = remainingText.match(/คงเหลือ:\s*(\d+)/);
+                
+                if (remainingMatch) {
+                    const remaining = parseInt(remainingMatch[1]);
+                    const statusBadge = document.createElement('div');
+                    statusBadge.className = 'status-badge';
+                    
+                    if (remaining > 5) {
+                        statusBadge.classList.add('status-available');
+                        statusBadge.textContent = 'พร้อมใช้งาน';
+                    } else if (remaining > 0) {
+                        statusBadge.classList.add('status-limited');
+                        statusBadge.textContent = `เหลือน้อย (${remaining})`;
+                    } else {
+                        statusBadge.classList.add('status-unavailable');
+                        statusBadge.textContent = 'ไม่พร้อมใช้งาน';
+                        
+                        // Disable button for unavailable items
+                        const button = card.querySelector('.add-cart-btn');
+                        if (button) {
+                            button.disabled = true;
+                            button.textContent = 'ไม่พร้อมใช้งาน';
+                        }
+                    }
+                    
+                    cartInfo.appendChild(statusBadge);
+                }
+            }
+        });
+    }
+
+    // Initialize status badges when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            addStatusBadges();
+        }, 1500);
+    });
+    
+    </script>
+</body>
+</html>

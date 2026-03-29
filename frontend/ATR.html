@@ -1,0 +1,3191 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตอบรับคำขอยืมอุปกรณ์ - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .loading-content {
+            text-align: center;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .pagination {
+            margin-bottom: 0;
+            gap: 8px;
+        }
+
+        .page-link {
+            border: none;
+            border-radius: 10px !important;
+            padding: 12px 16px;
+            color: #2c3e50;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .page-link:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .page-item.active .page-link {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .page-item.disabled .page-link {
+            background: rgba(255,255,255,0.5);
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(15px);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .pagination-info .info-text {
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        .pagination-info .total-count {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .items-per-page {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .items-per-page select {
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            color: #2c3e50;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .items-per-page select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Request Type Tabs */
+        .request-type-tabs {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .request-type-tabs .btn {
+            border: none;
+            padding: 15px 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: transparent;
+            position: relative;
+        }
+
+        .request-type-tabs .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .request-type-tabs .btn-check:checked + .btn-outline-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+            color: #000;
+            border-color: #ffc107;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+        }
+
+        .request-type-tabs .btn-check:checked + .btn-outline-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-color: #28a745;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .request-type-tabs .btn-check:checked + .btn-outline-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border-color: #dc3545;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .request-type-tabs .btn-check:checked + .btn-outline-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            border-color: #17a2b8;
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4);
+        }
+
+        .request-type-tabs .btn-check:checked + .btn-outline-dark {
+            background: linear-gradient(135deg, #ff9f43 0%, #ee5253 100%);
+            color: white;
+            border-color: #ff9f43;
+            box-shadow: 0 4px 15px rgba(238, 82, 83, 0.35);
+        }
+
+        .request-type-tabs .badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 992px) {
+            /* Mobile/Tablet: ensure all status tabs are reachable (no clipping) */
+            .request-type-tabs {
+                width: 100%;
+                max-width: 100%;
+                justify-content: flex-start;
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+                scroll-snap-type: x proximity;
+                padding: 6px;
+                gap: 8px;
+                /* Override base overflow:hidden which clipped tabs */
+                border-radius: 14px;
+            }
+
+            .request-type-tabs .btn {
+                flex: 0 0 auto;
+                white-space: nowrap;
+                scroll-snap-align: start;
+            }
+
+            .request-type-tabs::-webkit-scrollbar {
+                height: 6px;
+            }
+
+            .request-type-tabs::-webkit-scrollbar-thumb {
+                background: rgba(102, 126, 234, 0.35);
+                border-radius: 999px;
+            }
+
+            .request-type-tabs::-webkit-scrollbar-track {
+                background: rgba(255, 255, 255, 0.35);
+                border-radius: 999px;
+            }
+
+            .request-type-tabs .tab-text {
+                font-size: 0.85rem;
+            }
+            
+            .request-type-tabs .btn {
+                padding: 12px 18px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .request-type-tabs .tab-text {
+                display: none;
+            }
+            
+            .request-type-tabs .btn {
+                padding: 12px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .request-type-tabs {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                overflow-x: visible;
+            }
+            
+            .request-type-tabs .btn {
+                border-radius: 8px !important;
+                margin: 2px 0;
+                justify-content: center;
+            }
+            
+            .request-type-tabs .tab-text {
+                display: inline;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Search Bar in Header */
+        .card-header .input-group {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .card-header .input-group-text {
+            border: 1px solid #e0e0e0;
+            background: white;
+        }
+
+        .card-header .form-control {
+            border: 1px solid #e0e0e0;
+            border-left: none;
+            border-right: none;
+            box-shadow: none;
+        }
+
+        .card-header .form-control:focus {
+            border-color: #667eea;
+            box-shadow: none;
+        }
+
+        .card-header .btn-outline-secondary {
+            border: 1px solid #e0e0e0;
+            border-left: none;
+            background: white;
+            color: #666;
+        }
+
+        .card-header .btn-outline-secondary:hover {
+            background: #f8f9fa;
+            border-color: #e0e0e0;
+            color: #dc3545;
+        }
+
+        #searchResultInfo {
+            transition: all 0.3s ease;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: rgba(255,255,255,0.95) !important;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 25px rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+            color: #2c3e50 !important;
+            font-size: 1.3rem;
+        }
+        
+        .nav-link {
+            color: #495057 !important;
+            font-weight: 500;
+            padding: 10px 20px !important;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+        
+        .nav-link:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* Header */
+        .page-header {
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin: 20px 0 30px 0;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.5);
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+        }
+        
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+        }
+        
+        .page-header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .page-header .header-icon-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #ffffff;
+            font-size: 1.4rem;
+            margin-right: 0.75rem;
+            box-shadow: 0 4px 12px rgba(240, 147, 251, 0.5);
+        }
+        
+        .page-header p {
+            color: #6c757d;
+            font-size: 1.2em;
+            font-weight: 400;
+            margin: 0;
+        }
+        
+        /* Cards */
+        .card {
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #f093fb, #f5576c);
+            border-radius: 20px 0 0 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+        }
+        
+        .card-header {
+            background: rgba(248, 249, 250, 0.8);
+            border-bottom: 2px solid rgba(240, 147, 251, 0.2);
+            border-radius: 20px 20px 0 0 !important;
+            padding: 20px 25px;
+        }
+        
+        .card-title {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        /* Table */
+        .table {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .table thead th {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #2c3e50;
+            font-weight: 600;
+            border: none;
+            padding: 15px 12px;
+            text-align: center;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+        
+        .table tbody tr:hover {
+            background: rgba(240, 147, 251, 0.05);
+            transform: scale(1.01);
+        }
+        
+        .table tbody td {
+            vertical-align: middle;
+            padding: 12px;
+            border-color: rgba(240, 147, 251, 0.1);
+        }
+        
+        /* Buttons */
+        .btn {
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            border-radius: 12px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            box-shadow: 0 4px 15px rgba(225, 112, 85, 0.3);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #00cec9 0%, #55a3ff 100%);
+            box-shadow: 0 4px 15px rgba(85, 163, 255, 0.3);
+        }
+        
+        /* Status Badges */
+        .badge {
+            font-size: 0.95rem;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 120px;
+            justify-content: center;
+        }
+        
+        .badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .status-pending {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #856404;
+            border-color: rgba(253, 203, 110, 0.5);
+            animation: pulse-pending 2s infinite;
+        }
+        
+        /* Request Card Styles */
+        .request-card {
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .request-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .request-card .card {
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .request-card .card-header {
+            background: rgba(102, 126, 234, 0.1);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            padding: 15px 20px;
+        }
+        
+        .request-card.status-pending .card-header {
+            background: rgba(253, 203, 110, 0.1);
+            border-bottom-color: rgba(253, 203, 110, 0.3);
+        }
+        
+        .request-card.status-approved .card-header {
+            background: rgba(0, 184, 148, 0.1);
+            border-bottom-color: rgba(0, 184, 148, 0.3);
+        }
+        
+        .request-card.status-rejected .card-header {
+            background: rgba(225, 112, 85, 0.1);
+            border-bottom-color: rgba(225, 112, 85, 0.3);
+        }
+        
+        .equipment-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .equipment-item {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .equipment-item strong {
+            flex: 1;
+            color: #2c3e50;
+        }
+        
+        .equipment-item .badge {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            min-width: auto;
+        }
+        
+        .status-approved {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            border-color: rgba(0, 184, 148, 0.5);
+        }
+        
+        .status-borrowing {
+            background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+            color: white;
+            border-color: rgba(26, 188, 156, 0.5);
+        }
+
+        .status-overdue {
+            background: linear-gradient(135deg, #ff9f43 0%, #ee5253 100%);
+            color: white;
+            border-color: rgba(238, 82, 83, 0.45);
+        }
+
+        .status-rejected {
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+            border-color: rgba(225, 112, 85, 0.5);
+        }
+        
+        .status-returned {
+            background: linear-gradient(135deg, #00cec9 0%, #55a3ff 100%);
+            color: white;
+            border-color: rgba(85, 163, 255, 0.5);
+        }
+        
+        .status-cancelled {
+            background: linear-gradient(135deg, #b2bec3 0%, #636e72 100%);
+            color: white;
+            border-color: rgba(178, 190, 195, 0.5);
+        }
+        
+        .status-unknown {
+            background: linear-gradient(135deg, #ddd 0%, #bbb 100%);
+            color: #666;
+            border-color: rgba(187, 187, 187, 0.5);
+        }
+        
+        @keyframes pulse-pending {
+            0%, 100% { 
+                box-shadow: 0 4px 15px rgba(253, 203, 110, 0.3);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 6px 20px rgba(253, 203, 110, 0.5);
+                transform: scale(1.02);
+            }
+        }
+        
+        /* Form Controls */
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: 'Kanit', sans-serif;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #f093fb;
+            box-shadow: 0 0 0 3px rgba(240, 147, 251, 0.1);
+            background: rgba(255,255,255,1);
+            transform: translateY(-1px);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        /* Modal */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(20px);
+        }
+        
+        .modal-header {
+            border-bottom: 2px solid rgba(240, 147, 251, 0.2);
+            border-radius: 20px 20px 0 0;
+            padding: 20px 25px;
+        }
+        
+        .modal-title {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .modal-footer {
+            border-top: 2px solid rgba(240, 147, 251, 0.2);
+            border-radius: 0 0 20px 20px;
+            padding: 20px 25px;
+        }
+        
+        /* Alerts */
+        .alert {
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+        
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            color: #856404;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+        
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+            
+            .page-header p {
+                font-size: 1rem;
+            }
+            
+            .table-responsive {
+                border-radius: 15px;
+            }
+            
+            .btn {
+                font-size: 0.9rem;
+                padding: 8px 16px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .page-header {
+                padding: 30px 20px;
+                margin: 15px 0 20px 0;
+            }
+            
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loading" class="loading-screen">
+        <div class="loading-content">
+            <div class="spinner-border text-light" role="status">
+                <span class="visually-hidden">กำลังตรวจสอบสิทธิ์...</span>
+            </div>
+            <h4 class="mt-3 mb-2">กำลังตรวจสอบสิทธิ์การเข้าถึง</h4>
+            <p class="mb-0">กรุณารอสักครู่...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ตรวจสอบสิทธิ์ admin ก่อนแสดงหน้า - แก้ไขแล้ว
+        async function checkAdminAccess() {
+            try {
+                console.log('กำลังตรวจสอบสิทธิ์ admin...');
+
+                const res = await fetch('../backend/check_admin.php', { method: 'GET' });
+                if (!res.ok) {
+                    window.location.href = 'access_denied.html';
+                    return;
+                }
+
+                const data = await res.json();
+                if (!data || !data.success || !data.logged_in) {
+                    window.location.href = '/frontend/login.html';
+                    return;
+                }
+
+                if (!data.is_admin) {
+                    window.location.href = 'access_denied.html';
+                    return;
+                }
+
+                console.log('✅ ผ่านการตรวจสอบสิทธิ์ admin');
+                showPageContent();
+            } catch (error) {
+                console.error('Error in checkAdminAccess:', error);
+                window.location.href = 'access_denied.html';
+            }
+        }
+        
+        function showPageContent() {
+            document.body.innerHTML = `
+                <!-- Navigation -->
+                <nav class="navbar navbar-expand-lg">
+                    <div class="container">
+                        <a class="navbar-brand" href="index.html">
+                            <i class="bi bi-gear-fill me-2"></i>
+                            ระบบยืม-คืนอุปกรณ์
+                        </a>
+                        <div class="navbar-nav ms-auto">
+                            <a href="admin.html" class="nav-link">
+                                <i class="bi bi-arrow-left me-1"></i>กลับ Admin Panel
+                            </a>
+                            <a href="index.html" class="nav-link">
+                                <i class="bi bi-house-fill me-1"></i>หน้าหลัก
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Header -->
+                <div class="container">
+                    <div class="page-header">
+                        <h1>
+                            <span class="header-icon-badge">
+                                <i class="bi bi-clipboard-check-fill"></i>
+                            </span>
+                            ตอบรับคำขอยืมอุปกรณ์
+                        </h1>
+                        <p>จัดการคำขอยืมอุปกรณ์ทั้งหมดในระบบ - Admin Panel</p>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="container">
+                    <!-- Filters -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title">
+                                <i class="bi bi-funnel me-2"></i>
+                                ตัวกรองและการค้นหา
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Request Type Tabs -->
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-center">
+                                    <div class="btn-group request-type-tabs" role="group">
+                                        <input type="radio" class="btn-check" name="requestType" id="pendingTab" value="pending" checked>
+                                        <label class="btn btn-outline-warning" for="pendingTab">
+                                            <i class="bi bi-clock-history me-2"></i>
+                                            <span class="tab-text">รอการอนุมัติ</span>
+                                            <span class="badge bg-warning text-dark ms-2" id="pendingTabCount">0</span>
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="requestType" id="approvedTab" value="approved">
+                                        <label class="btn btn-outline-success" for="approvedTab">
+                                            <i class="bi bi-check-circle me-2"></i>
+                                            <span class="tab-text">อนุมัติแล้ว</span>
+                                            <span class="badge bg-success ms-2" id="approvedTabCount">0</span>
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="requestType" id="borrowingTab" value="borrowing">
+                                        <label class="btn btn-outline-info" for="borrowingTab">
+                                            <i class="bi bi-box-arrow-up-right me-2"></i>
+                                            <span class="tab-text">กำลังยืมอยู่</span>
+                                            <span class="badge bg-info ms-2" id="borrowingTabCount">0</span>
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="requestType" id="overdueTab" value="overdue">
+                                        <label class="btn btn-outline-dark" for="overdueTab">
+                                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                            <span class="tab-text">เกินกำหนด</span>
+                                            <span class="badge bg-dark ms-2" id="overdueTabCount">0</span>
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="requestType" id="rejectedTab" value="rejected">
+                                        <label class="btn btn-outline-danger" for="rejectedTab">
+                                            <i class="bi bi-x-circle me-2"></i>
+                                            <span class="tab-text">ปฏิเสธแล้ว</span>
+                                            <span class="badge bg-danger ms-2" id="rejectedTabCount">0</span>
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="requestType" id="returnedTab" value="returned">
+                                        <label class="btn btn-outline-info" for="returnedTab">
+                                            <i class="bi bi-arrow-return-left me-2"></i>
+                                            <span class="tab-text">คืนสำเร็จ</span>
+                                            <span class="badge bg-info ms-2" id="returnedTabCount">0</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Refresh + Cleanup Settings -->
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <button type="button" class="btn btn-outline-primary px-4" onclick="loadBorrowRequests()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>รีเฟรชข้อมูล
+                                </button>
+                                <button type="button" class="btn btn-danger px-4 shadow fw-semibold" onclick="openCleanupSettingsModal()" title="ตั้งค่า/ลบคำขอ Returned/Rejected ที่เก่าเกินกำหนด">
+                                    <i class="bi bi-trash3-fill me-1"></i>ลบคำขออัตโนมัติ
+                                    <span class="badge bg-light text-danger ms-2">ตั้งค่า</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Requests List -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-list-ul me-2"></i>
+                                    รายการคำขอทั้งหมด
+                                    <span class="badge bg-primary ms-2" id="totalCount">0</span>
+                                </h5>
+                            </div>
+                            
+                            <!-- Search Bar in Header -->
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-search text-muted"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-start-0 ps-0" id="searchInput" placeholder="ค้นหาด้วยชื่อผู้ยืม หรือ อุปกรณ์...">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()" title="ล้างการค้นหา">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-muted small">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        <span id="searchResultInfo">ค้นหาในรายการปัจจุบัน</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Extra filters + Bulk actions -->
+                            <div class="row g-3 mt-2 align-items-end">
+                                <div class="col-md-4">
+                                    <label class="form-label mb-1"><i class="bi bi-funnel me-1"></i>กรองตามประเภทอุปกรณ์</label>
+                                    <select id="assetKindFilter" class="form-select">
+                                        <option value="">ทุกประเภท</option>
+                                        <option value="labkit">เฉพาะชุดอุปกรณ์แลป</option>
+                                        <option value="nonlab">ไม่ใช่ชุดอุปกรณ์แลป</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8">
+                                    <div id="bulkActionsBar" class="d-flex flex-wrap align-items-center justify-content-end gap-2" style="display:none;">
+                                        <div class="form-check me-auto">
+                                            <input class="form-check-input" type="checkbox" id="selectAllVisible">
+                                            <label class="form-check-label" for="selectAllVisible">เลือกทั้งหมดในหน้านี้</label>
+                                        </div>
+
+                                        <div id="bulkReturnDateWrap" style="display:none;" class="d-flex align-items-center gap-2">
+                                            <label class="small text-muted mb-0" for="bulkReturnDate">วันคืน</label>
+                                            <input type="date" class="form-control form-control-sm" id="bulkReturnDate" style="max-width: 180px;">
+                                        </div>
+
+                                        <span class="text-muted small">เลือกแล้ว <strong id="selectedCount">0</strong> รายการ</span>
+                                        <button type="button" class="btn btn-success btn-sm" id="bulkApproveBtn" style="display:none;">
+                                            <i class="bi bi-check-circle me-1"></i>อนุมัติที่เลือก
+                                        </button>
+                                        <button type="button" class="btn btn-info btn-sm" id="bulkBorrowingBtn" style="display:none;">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>ยืนยันการยืมที่เลือก
+                                        </button>
+                                        <button type="button" class="btn btn-info btn-sm" id="bulkReturnedBtn" style="display:none;">
+                                            <i class="bi bi-arrow-return-left me-1"></i>คืนแล้ว (ที่เลือก)
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="clearSelectionBtn">
+                                            <i class="bi bi-x-circle me-1"></i>ล้างที่เลือก
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Pagination Info -->
+                            <div id="paginationInfo" class="pagination-info" style="display: none;">
+                                <div class="info-text">
+                                    แสดงรายการที่ <span id="startItem">1</span> - <span id="endItem">10</span> จากทั้งหมด <span id="totalItems">0</span> รายการ
+                                </div>
+                                <div class="items-per-page">
+                                    <label for="itemsPerPage">แสดงต่อหน้า:</label>
+                                    <select id="itemsPerPage" onchange="changeItemsPerPage()">
+                                        <option value="10">10</option>
+                                        <option value="20">20</option>
+                                        <option value="50">50</option>
+                                    </select>
+                                </div>
+                                <div class="total-count">
+                                    ทั้งหมด <span id="totalRequestsDisplay">0</span> คำขอ
+                                </div>
+                            </div>
+
+                            <div id="requestsList">
+                                <div class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                                        <span class="visually-hidden">กำลังโหลด...</span>
+                                    </div>
+                                    <p class="mt-3 mb-0">กำลังโหลดข้อมูลคำขอ...</p>
+                                </div>
+                            </div>
+
+                            <!-- Pagination Navigation -->
+                            <div id="paginationNav" class="pagination-container" style="display: none;">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination" id="paginationList">
+                                        <!-- Pagination buttons will be generated here -->
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Modal -->
+                <div class="modal fade" id="actionModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="modalTitle">ยืนยันการดำเนินการ</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p id="modalMessage"></p>
+                                <div id="modalInputSection" style="display: none;">
+                                    <label class="form-label">เหตุผล (ถ้ามี)</label>
+                                    <textarea class="form-control" id="reasonInput" rows="3" placeholder="ระบุเหตุผลในการปฏิเสธ..."></textarea>
+                                </div>
+                                <div id="borrowDetailsSection" style="display: none; margin-top: 15px;">
+                                    <label class="form-label">กำหนดวันที่คืนอุปกรณ์</label>
+                                    <input type="date" class="form-control" id="borrowReturnDate">
+                                    <div class="form-text">โปรดเลือกวันที่กำหนดคืนอุปกรณ์ หลังจากยืนยันจะนับเวลาสำหรับการแจ้งเตือนอัตโนมัติ</div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                                <button type="button" class="btn btn-primary" id="confirmActionBtn">ยืนยัน</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Claim Invoice Modal -->
+                <div class="modal fade" id="claimInvoiceModal" tabindex="-1" aria-labelledby="claimInvoiceModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="claimInvoiceModalLabel">
+                                    <i class="bi bi-receipt-cutoff me-2"></i>ออกใบเรียกเก็บ
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="alert alert-light border d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-info-circle mt-1"></i>
+                                    <div>
+                                        <div class="fw-semibold">คำขอ: <span id="claimRequestRef">#-</span> — ผู้ยืม: <span id="claimBorrowerName">-</span></div>
+                                        <div class="small text-muted">รายการอุปกรณ์: <span id="claimItemCount">0</span> | ยอดรวมคำนวณ: <span id="claimComputedTotal">0.00</span> บาท</div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">ประเภทใบเรียกเก็บ</label>
+                                        <select class="form-select" id="claimTypeSelect">
+                                            <option value="overdue">ไม่คืน/เกินกำหนด</option>
+                                            <option value="damaged">ชำรุด/สูญหาย</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">ยอดเรียกเก็บ (บาท)</label>
+                                        <input type="text" class="form-control" id="claimAmountInput" placeholder="เว้นว่าง = ใช้ยอดคำนวณ">
+                                        <div class="form-text">ใส่เลขอย่างเดียว เช่น 1500 หรือ 1,500</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">ยอดคำนวณจากราคาอุปกรณ์</label>
+                                        <input type="text" class="form-control" id="claimComputedTotalInput" readonly>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">เหตุผล</label>
+                                        <textarea class="form-control" id="claimReasonInput" rows="2"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">รายละเอียดเพิ่มเติม (ถ้ามี)</label>
+                                        <textarea class="form-control" id="claimDetailInput" rows="3" placeholder="เช่น หน้าจอแตก / อุปกรณ์สูญหาย / เลขครุภัณฑ์ / หมายเหตุการชำระ"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="small text-muted mt-3">เอกสารจะเปิดหน้าต่างใหม่เพื่อ “พิมพ์ / Save as PDF”</div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                                <button type="button" class="btn btn-danger" id="confirmClaimBtn">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>สร้างเอกสาร
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto Cleanup Settings Modal -->
+                <div class="modal fade" id="cleanupSettingsModal" tabindex="-1" aria-labelledby="cleanupSettingsModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="cleanupSettingsModalLabel">
+                                    <i class="bi bi-trash3 me-2"></i>ตั้งค่าการลบข้อมูลคำขออัตโนมัติ
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="alert alert-light border">
+                                    <div class="fw-semibold mb-1">ทำงานอัตโนมัติ (อย่างน้อยวันละครั้ง)</div>
+                                    <div class="small text-muted">ระบบจะลบคำขอสถานะ Returned/Rejected ตามรูปแบบที่เลือก โดยจะรันอัตโนมัติเมื่อมีการเปิด/รีเฟรชหน้ารายการคำขอ และจะรันไม่เกินวันละ 1 ครั้ง</div>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="cleanupEnabled">
+                                    <label class="form-check-label" for="cleanupEnabled">เปิดใช้งานการลบอัตโนมัติ</label>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">รูปแบบการลบ</label>
+                                    <div class="btn-group w-100" role="group" aria-label="cleanup-mode">
+                                        <input type="radio" class="btn-check" name="cleanupMode" id="cleanupModeDays" autocomplete="off" checked>
+                                        <label class="btn btn-outline-primary" for="cleanupModeDays"><i class="bi bi-calendar2-week me-1"></i>ตามจำนวนวัน</label>
+
+                                        <input type="radio" class="btn-check" name="cleanupMode" id="cleanupModeTerm" autocomplete="off">
+                                        <label class="btn btn-outline-primary" for="cleanupModeTerm"><i class="bi bi-calendar2-range me-1"></i>ตามเทอม</label>
+                                    </div>
+                                    <div class="form-text">โหมด “ตามเทอม” จะลบคำขอที่ created_at อยู่ในช่วงวันของเทอม เฉพาะสถานะ Returned/Rejected</div>
+                                </div>
+
+                                <div id="cleanupDaysSection">
+                                    <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">ลบคำขอ “คืนสำเร็จ (Returned)” หลังผ่านไป (วัน)</label>
+                                        <input type="number" class="form-control" id="cleanupReturnedDays" min="1" max="3650" value="365">
+                                        <div class="form-text">ตัวอย่าง: 90 = เก็บไว้ 90 วันหลังสถานะเป็น Returned แล้วจึงลบ</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">ลบคำขอ “ปฏิเสธแล้ว (Rejected)” หลังผ่านไป (วัน)</label>
+                                        <input type="number" class="form-control" id="cleanupRejectedDays" min="1" max="3650" value="365">
+                                        <div class="form-text">ใช้วันที่อัปเดตล่าสุดของคำขอเป็นเกณฑ์</div>
+                                    </div>
+                                    </div>
+                                </div>
+
+                                <div id="cleanupTermSection" style="display:none;">
+                                    <div class="alert alert-warning border mt-2">
+                                        <div class="fw-semibold mb-1">หมายเหตุโหมดตามเทอม</div>
+                                        <div class="small">แนะนำให้รันหลังจบเทอม เพื่อหลีกเลี่ยงการลบข้อมูลของเทอมที่กำลังดำเนินอยู่</div>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">เลือกเทอม</label>
+                                            <select class="form-select" id="cleanupTermSelect"></select>
+                                            <div class="form-text">จะลบเฉพาะคำขอที่ created_at อยู่ในช่วงวันของเทอม</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">สถานะเทอม</label>
+                                            <div class="form-control" style="background: rgba(255,255,255,0.9);">
+                                                <div class="small text-muted">ลบแล้วเมื่อ: <span id="cleanupTermCleanedAt">-</span></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <label class="form-label">ชื่อเทอม</label>
+                                            <input type="text" class="form-control" id="cleanupTermName" placeholder="เช่น เทอม 1/2569">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">วันเริ่มเทอม</label>
+                                            <input type="date" class="form-control" id="cleanupTermStart">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">วันสิ้นสุดเทอม</label>
+                                            <input type="date" class="form-control" id="cleanupTermEnd">
+                                        </div>
+
+                                        <div class="col-12 d-flex flex-wrap gap-2">
+                                            <button type="button" class="btn btn-outline-secondary" id="cleanupNewTermBtn"><i class="bi bi-plus-circle me-1"></i>สร้างเทอมใหม่</button>
+                                            <button type="button" class="btn btn-primary" id="cleanupSaveTermBtn"><i class="bi bi-save2 me-1"></i>บันทึกเทอม</button>
+                                            <button type="button" class="btn btn-outline-danger" id="cleanupDeleteTermBtn"><i class="bi bi-trash3 me-1"></i>ลบเทอม</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4" />
+
+                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                                    <div class="small text-muted">รันล่าสุด: <span id="cleanupLastRunAt">-</span></div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="runCleanupDryRun()">
+                                            <i class="bi bi-eye me-1"></i>ดูจำนวนที่จะลบ
+                                        </button>
+                                        <button class="btn btn-danger" type="button" onclick="runCleanupNow()">
+                                            <i class="bi bi-trash3 me-1"></i>ลบทันที
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3" id="cleanupRunResult" style="display:none;"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                                <button type="button" class="btn btn-primary" onclick="saveCleanupSettings()">
+                                    <i class="bi bi-save2 me-1"></i>บันทึกการตั้งค่า
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Initialize page after content is loaded
+            initializePage();
+        }
+        
+        function initializePage() {
+            let allRequests = [];
+            let filteredRequests = [];
+
+            // Bulk selection state
+            const selectedRequestIds = new Set();
+            let lastRenderedRequestIds = [];
+
+            // Claim invoice modal state
+            let claimModalInstance = null;
+            let claimContext = null;
+            let claimReasonTouched = false;
+            let claimDetailTouched = false;
+
+            // Auto cleanup settings modal state
+            let cleanupModalInstance = null;
+            let cleanupTerms = [];
+            let cleanupLastLoadedSettings = null;
+            
+            // ตัวแปรสำหรับ pagination
+            let currentPage = 1;
+            let itemsPerPage = 10;
+            let totalPages = 1;
+            let currentRequestType = 'pending'; // ค่าเริ่มต้น: รอการอนุมัติ
+            
+            // Setup event listeners
+            document.getElementById('searchInput').addEventListener('input', filterRequests);
+
+            const assetKindFilterEl = document.getElementById('assetKindFilter');
+            if (assetKindFilterEl) {
+                assetKindFilterEl.addEventListener('change', () => {
+                    clearSelection();
+                    filterRequests();
+                });
+            }
+
+            const requestsListEl = document.getElementById('requestsList');
+            if (requestsListEl) {
+                requestsListEl.addEventListener('change', (e) => {
+                    const target = e.target;
+                    if (!target || !target.classList || !target.classList.contains('request-select')) return;
+                    const requestId = Number(target.getAttribute('data-request-id'));
+                    if (!Number.isFinite(requestId)) return;
+                    if (target.checked) selectedRequestIds.add(requestId);
+                    else selectedRequestIds.delete(requestId);
+                    syncBulkUI();
+                });
+            }
+
+            const selectAllVisibleEl = document.getElementById('selectAllVisible');
+            if (selectAllVisibleEl) {
+                selectAllVisibleEl.addEventListener('change', () => {
+                    const checked = !!selectAllVisibleEl.checked;
+                    lastRenderedRequestIds.forEach((id) => {
+                        if (checked) selectedRequestIds.add(id);
+                        else selectedRequestIds.delete(id);
+                    });
+                    // Update visible checkboxes without rerender
+                    document.querySelectorAll('.request-select').forEach((cb) => {
+                        const rid = Number(cb.getAttribute('data-request-id'));
+                        if (!Number.isFinite(rid)) return;
+                        cb.checked = selectedRequestIds.has(rid);
+                    });
+                    syncBulkUI();
+                });
+            }
+
+            const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+            if (clearSelectionBtn) {
+                clearSelectionBtn.addEventListener('click', () => {
+                    clearSelection();
+                    document.querySelectorAll('.request-select').forEach((cb) => { cb.checked = false; });
+                    syncBulkUI();
+                });
+            }
+
+            const bulkApproveBtn = document.getElementById('bulkApproveBtn');
+            if (bulkApproveBtn) {
+                bulkApproveBtn.addEventListener('click', () => bulkUpdateSelected('approved'));
+            }
+            const bulkBorrowingBtn = document.getElementById('bulkBorrowingBtn');
+            if (bulkBorrowingBtn) {
+                bulkBorrowingBtn.addEventListener('click', () => bulkUpdateSelected('borrowing'));
+            }
+            const bulkReturnedBtn = document.getElementById('bulkReturnedBtn');
+            if (bulkReturnedBtn) {
+                bulkReturnedBtn.addEventListener('click', () => bulkUpdateSelected('returned'));
+            }
+
+            // Initialize claim modal + handlers
+            const claimModalEl = document.getElementById('claimInvoiceModal');
+            if (claimModalEl) {
+                claimModalInstance = new bootstrap.Modal(claimModalEl);
+
+                const claimTypeSelect = document.getElementById('claimTypeSelect');
+                const claimReasonInput = document.getElementById('claimReasonInput');
+                const claimDetailInput = document.getElementById('claimDetailInput');
+                const confirmClaimBtn = document.getElementById('confirmClaimBtn');
+
+                claimReasonInput.addEventListener('input', () => { claimReasonTouched = true; });
+                claimDetailInput.addEventListener('input', () => { claimDetailTouched = true; });
+
+                claimTypeSelect.addEventListener('change', () => {
+                    if (!claimContext) return;
+                    const selectedType = (claimTypeSelect.value || '').trim();
+                    if (!claimReasonTouched) {
+                        claimReasonInput.value = buildDefaultClaimReason(claimContext.request, selectedType);
+                    }
+                    if (selectedType !== 'damaged' && !claimDetailTouched) {
+                        // keep details but allow auto-clear when switching away from damaged if user hasn't typed
+                        claimDetailInput.value = '';
+                    }
+                });
+
+                confirmClaimBtn.addEventListener('click', () => {
+                    if (!claimContext) return;
+                    createClaimInvoiceFromModal();
+                });
+            }
+
+            // Initialize cleanup modal
+            const cleanupModalEl = document.getElementById('cleanupSettingsModal');
+            if (cleanupModalEl) {
+                cleanupModalInstance = new bootstrap.Modal(cleanupModalEl);
+
+                const modeDaysEl = document.getElementById('cleanupModeDays');
+                const modeTermEl = document.getElementById('cleanupModeTerm');
+                if (modeDaysEl) {
+                    modeDaysEl.addEventListener('change', () => {
+                        if (modeDaysEl.checked) setCleanupModeUI('days');
+                    });
+                }
+                if (modeTermEl) {
+                    modeTermEl.addEventListener('change', () => {
+                        if (modeTermEl.checked) setCleanupModeUI('term');
+                    });
+                }
+
+                const termSelectEl = document.getElementById('cleanupTermSelect');
+                if (termSelectEl) {
+                    termSelectEl.addEventListener('change', () => {
+                        syncTermFormFromSelection();
+                    });
+                }
+
+                const newTermBtn = document.getElementById('cleanupNewTermBtn');
+                if (newTermBtn) {
+                    newTermBtn.addEventListener('click', () => {
+                        prepareNewTerm();
+                    });
+                }
+                const saveTermBtn = document.getElementById('cleanupSaveTermBtn');
+                if (saveTermBtn) {
+                    saveTermBtn.addEventListener('click', () => {
+                        saveSelectedOrNewTerm();
+                    });
+                }
+                const deleteTermBtn = document.getElementById('cleanupDeleteTermBtn');
+                if (deleteTermBtn) {
+                    deleteTermBtn.addEventListener('click', () => {
+                        deleteSelectedTerm();
+                    });
+                }
+            }
+            
+            // Event listeners สำหรับ tabs
+            document.querySelectorAll('input[name="requestType"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    currentRequestType = this.value;
+                    currentPage = 1; // รีเซ็ตหน้า
+                    clearSelection();
+                    filterRequests();
+                    updateSearchInfo();
+                    syncBulkUI();
+                });
+            });
+            
+            // Load initial data
+            loadBorrowRequests();
+
+            async function loadBorrowRequests() {
+                try {
+                    console.log('กำลังโหลดข้อมูลคำขอยืมทั้งหมด...');
+                    
+                    // แสดง loading state
+                    document.getElementById('requestsList').innerHTML = `
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                                <span class="visually-hidden">กำลังโหลด...</span>
+                            </div>
+                            <p class="mt-3 mb-0">กำลังโหลดข้อมูลคำขอ...</p>
+                        </div>
+                    `;
+                    
+                    // ดึงข้อมูลคำขอทั้งหมดจาก API ใหม่
+                    let response;
+                    
+                    try {
+                        // ใช้ API ใหม่ที่รวบรวมข้อมูลไว้แล้ว
+                        console.log('กำลังเรียก API: ../backend/get_all_requests.php');
+                        response = await fetch('../backend/get_all_requests.php', { credentials: 'include' });
+                        
+                        if (!response.ok) {
+                            const errText = await response.text();
+                            let errMsg = `HTTP ${response.status}: ${response.statusText}`;
+                            try {
+                                const errJson = JSON.parse(errText);
+                                errMsg = (errJson && (errJson.error || errJson.message)) ? (errJson.error || errJson.message) : errMsg;
+                            } catch (_) {}
+
+                            // Auth/permission errors should not fall back to test data
+                            if (response.status === 401 || response.status === 403) {
+                                throw new Error(errMsg || 'ไม่มีสิทธิ์เข้าถึง');
+                            }
+
+                            throw new Error(errMsg);
+                        }
+                        
+                        const responseText = await response.text();
+                        console.log('Raw response:', responseText);
+                        
+                        let data;
+                        try {
+                            data = JSON.parse(responseText);
+                        } catch (parseError) {
+                            console.error('JSON parse error:', parseError);
+                            throw new Error('เซิร์ฟเวอร์ส่งกลับข้อมูลที่ไม่ถูกต้อง');
+                        }
+                        
+                        console.log('ข้อมูลที่ได้รับจาก API:', data);
+                        
+                        if (data.success) {
+                            allRequests = data.requests || [];
+                            console.log('จำนวนคำขอที่ได้รับ:', allRequests.length);
+                            
+                            // แสดงสถิติจาก API
+                            if (data.stats) {
+                                console.log('สถิติจาก API:', data.stats);
+                            }
+                        } else {
+                            // API responded but indicated failure; do not fall back to test data
+                            throw new Error(data.error || data.message || 'API คืนค่า success = false');
+                        }
+                        
+                    } catch (fetchError) {
+                        console.error('ไม่สามารถดึงข้อมูลจาก API หลักได้:', fetchError.message);
+                        allRequests = [];
+
+                        // Show a clear error instead of silently switching to test data
+                        document.getElementById('requestsList').innerHTML = 
+                            `<div class="alert alert-warning text-center py-4">
+                                <i class="bi bi-exclamation-triangle display-1 text-warning mb-3"></i>
+                                <h5>ไม่สามารถโหลดข้อมูลได้</h5>
+                                <p class="mb-3">${fetchError.message || 'เกิดข้อผิดพลาดในการเรียก API'}</p>
+                                <button class="btn btn-primary" onclick="loadBorrowRequests()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>ลองใหม่
+                                </button>
+                            </div>`;
+                        return;
+                    }
+                    
+                    // ตรวจสอบและแสดงผล
+                    console.log('ข้อมูลคำขอที่รวบรวมได้:', allRequests);
+                    console.log('จำนวนคำขอทั้งหมด:', allRequests.length);
+                    
+                    if (allRequests.length > 0) {
+                        // เรียงลำดับตามวันที่สร้างใหม่ก่อน
+                        allRequests.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                        console.log('คำขอหลังเรียงลำดับ:', allRequests);
+                        
+                        // แสดงรายการ
+                        updateTabCounts();
+                        
+                        // กำหนดข้อมูลเริ่มต้นสำหรับ pagination (แสดงรอการอนุมัติ)
+                        currentRequestType = 'pending';
+                        document.getElementById('pendingTab').checked = true;
+                        filterRequests();
+                        
+                    } else {
+                        console.log('ไม่มีข้อมูลคำขอยืม - แสดงข้อความว่าง');
+                        document.getElementById('requestsList').innerHTML = `
+                            <div class="text-center py-5">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    ยังไม่มีคำขอยืมอุปกรณ์ในระบบ
+                                </div>
+                            </div>
+                        `;
+                        // อัปเดตสถิติด้วยข้อมูลว่าง
+                        document.getElementById('totalRequests').textContent = '0';
+                        document.getElementById('pendingRequests').textContent = '0';
+                        document.getElementById('approvedRequests').textContent = '0';
+                        document.getElementById('rejectedRequests').textContent = '0';
+                        document.getElementById('requestsList').innerHTML = 
+                            `<div class="alert alert-warning text-center py-4">
+                                <i class="bi bi-exclamation-triangle display-1 text-warning mb-3"></i>
+                                <h5>ไม่สามารถโหลดข้อมูลได้</h5>
+                                <p class="mb-3">${errorMsg}</p>
+                                <button class="btn btn-primary" onclick="loadBorrowRequests()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>ลองใหม่
+                                </button>
+                            </div>`;
+                    }
+                } catch (error) {
+                    console.error('Fetch Error:', error);
+                    document.getElementById('requestsList').innerHTML = 
+                        `<div class="alert alert-danger text-center py-4">
+                            <i class="bi bi-exclamation-octagon display-1 text-danger mb-3"></i>
+                            <h5>เกิดข้อผิดพลาดในการโหลดข้อมูล</h5>
+                            <p class="mb-3">${error.message}</p>
+                            <div class="d-grid gap-2 d-md-block">
+                                <button class="btn btn-primary" onclick="loadBorrowRequests()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>ลองใหม่
+                                </button>
+                                <button class="btn btn-outline-secondary" onclick="window.location.href='admin.html'">
+                                    <i class="bi bi-arrow-left me-1"></i>กลับ Admin Panel
+                                </button>
+                            </div>
+                            <details class="mt-3">
+                                <summary class="btn btn-link p-0">ดูรายละเอียดข้อผิดพลาด</summary>
+                                <div class="mt-2 p-3 bg-light rounded">
+                                    <small class="text-muted">
+                                        <strong>Error:</strong> ${error.message}<br>
+                                        <strong>Stack:</strong> ${error.stack || 'ไม่มีข้อมูล'}<br>
+                                        <strong>API URL:</strong> ../backend/get_borrow_requests.php<br>
+                                        <strong>Time:</strong> ${new Date().toLocaleString('th-TH')}
+                                    </small>
+                                </div>
+                            </details>
+                        </div>`;
+                }
+            }
+
+            function displayRequests(requests) {
+                const container = document.getElementById('requestsList');
+                
+                if (requests.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-5">
+                            <div style="font-size: 4rem; color: #f093fb; margin-bottom: 20px;">
+                                <i class="bi bi-clipboard-x"></i>
+                            </div>
+                            <h5 class="text-muted">ไม่มีคำขอในระบบ</h5>
+                            <p class="text-muted">ยังไม่มีคำขอยืมอุปกรณ์ในระบบ</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '<div class="table-responsive"><table class="table table-hover align-middle">';
+                html += `<thead>
+                    <tr>
+                        <th class="text-center">#</th>
+                        <th><i class="bi bi-person me-1"></i>ผู้ยืม</th>
+                        <th><i class="bi bi-box me-1"></i>อุปกรณ์</th>
+                        <th class="text-center"><i class="bi bi-123 me-1"></i>จำนวน</th>
+                        <th class="text-center"><i class="bi bi-currency-dollar me-1"></i>ราคา/ชิ้น</th>
+                        <th class="text-center"><i class="bi bi-calculator me-1"></i>รวม</th>
+                        <th class="text-center"><i class="bi bi-calendar-event me-1"></i>ยืม</th>
+                        <th class="text-center"><i class="bi bi-calendar-check me-1"></i>คืน</th>
+                        <th class="text-center"><i class="bi bi-flag me-1"></i>สถานะ</th>
+                        <th class="text-center"><i class="bi bi-gear me-1"></i>จัดการ</th>
+                    </tr>
+                </thead><tbody>`;
+
+                requests.forEach(request => {
+                    const statusClass = getStatusClass(request.status);
+                    const statusText = getStatusText(request.status);
+                    const borrowAmount = parseInt(request.borrow_amount) || 1;
+                    const price = parseFloat(request.price) || 0;
+                    const totalCost = borrowAmount * price;
+                    
+                    html += '<tr>';
+                    html += '<td class="text-center"><strong>#' + request.id + '</strong></td>';
+                    html += '<td><i class="bi bi-person-circle me-2 text-primary"></i>' + (request.user_name || 'ไม่ระบุ') + '</td>';
+                    html += '<td><i class="bi bi-box me-2 text-success"></i>' + (request.equipment_name || 'ไม่ระบุ') + '</td>';
+                    html += '<td class="text-center"><span class="badge bg-light text-dark">' + borrowAmount + ' ชิ้น</span></td>';
+                    html += '<td class="text-center">฿' + price.toLocaleString('th-TH', {minimumFractionDigits: 2}) + '</td>';
+                    html += '<td class="text-center"><strong class="text-primary">฿' + totalCost.toLocaleString('th-TH', {minimumFractionDigits: 2}) + '</strong></td>';
+                    html += '<td class="text-center"><small>' + formatDate(request.borrow_date) + '</small></td>';
+                    html += '<td class="text-center"><small>' + formatDate(request.return_date) + '</small></td>';
+                    html += '<td class="text-center"><span class="badge ' + statusClass + '">' + statusText + '</span></td>';
+                    html += '<td class="text-center">' + getActionButtons(request) + '</td>';
+                    html += '</tr>';
+                });
+
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+                
+                // Update total count
+                document.getElementById('totalCount').textContent = requests.length;
+            }
+            
+
+
+            function renderRequestsList(requestsToShow = null) {
+                const requestsList = document.getElementById('requestsList');
+                const requests = requestsToShow || allRequests || [];
+
+                lastRenderedRequestIds = requests.map(r => Number(r.id)).filter(n => Number.isFinite(n));
+                
+                if (requests.length === 0) {
+                    requestsList.innerHTML = `
+                        <div class="text-center py-5">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                ยังไม่มีคำขอยืมอุปกรณ์ในระบบ
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // สร้าง HTML สำหรับแต่ละคำขอ
+                const requestsHTML = requests.map(request => {
+                    const selectionEnabled = !['rejected', 'returned'].includes(currentRequestType);
+                    const checkboxHtml = selectionEnabled ? `
+                        <div class="form-check">
+                            <input class="form-check-input request-select" type="checkbox" data-request-id="${request.id}" ${selectedRequestIds.has(Number(request.id)) ? 'checked' : ''}>
+                        </div>
+                    ` : '';
+
+                    // จัดการกรณีที่ request มี items (จาก Borrow.html format)
+                    const equipmentList = request.items ? request.items.map(item => 
+                        `<div class="equipment-item">
+                            <strong>${item.name}</strong> 
+                            <span class="badge bg-secondary">${item.quantity || 1} ชิ้น</span>
+                            ${item.type ? `<small class="text-muted">(${item.type})</small>` : ''}
+                            ${String(item.asset_kind || '') === 'ชุดอุปกรณ์แลป' ? `<span class="badge bg-dark ms-2">ชุดอุปกรณ์แลป</span>` : ''}
+                        </div>`
+                    ).join('') : 
+                    `<div class="equipment-item">
+                        <strong>${request.equipment_name || 'ไม่ระบุอุปกรณ์'}</strong>
+                        <span class="badge bg-secondary">${request.borrow_amount || 1} ชิ้น</span>
+                    </div>`;
+                    
+                    return `
+                        <div class="request-card ${getStatusClass(request.status)}" data-request-id="${request.id}">
+                            <div class="card shadow-sm mb-3">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        ${checkboxHtml}
+                                        <div>
+                                        <h6 class="mb-0">คำขอ #${request.id}</h6>
+                                        <small class="text-muted">
+                                            <i class="bi bi-person"></i> ${request.user_name || 'ไม่ระบุชื่อ'}
+                                            ${request.student_id ? `(${request.student_id})` : ''}
+                                        </small>
+                                        </div>
+                                    </div>
+                                    <span class="badge ${getStatusClass(request.status)} fs-6">
+                                        ${getStatusText(request.status)}
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6>รายการอุปกรณ์:</h6>
+                                            <div class="equipment-list">
+                                                ${equipmentList}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <small class="text-muted">
+                                                <i class="bi bi-calendar"></i> วันที่สร้าง: ${formatDateTime(request.created_at)}<br>
+                                                ${request.borrow_date ? `<i class="bi bi-calendar-check"></i> วันที่เริ่มยืม: ${formatDateTime(request.borrow_date)}<br>` : ''}
+                                                ${(['borrowing','overdue'].includes(request.status) && request.return_date) ? `<i class="bi bi-calendar-event"></i> วันที่ต้องคืน: ${formatDateTime(request.return_date)}<br>` : ''}
+                                                ${request.email ? `<i class="bi bi-envelope"></i> ${request.email}<br>` : ''}
+                                                ${request.phone ? `<i class="bi bi-telephone"></i> ${request.phone}<br>` : ''}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    ${request.remarks ? `<div class="mt-2"><strong>หมายเหตุ:</strong> ${request.remarks}</div>` : ''}
+                                </div>
+                                <div class="card-footer">
+                                    ${getActionButtons(request)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                requestsList.innerHTML = requestsHTML;
+                syncBulkUI();
+            }
+
+            function requestHasLabKit(request) {
+                if (!request) return false;
+                if (request.has_lab_kit === 1 || request.has_lab_kit === '1') return true;
+                const items = Array.isArray(request.items) ? request.items : [];
+                return items.some(it => String(it.asset_kind || '') === 'ชุดอุปกรณ์แลป');
+            }
+
+            function clearSelection() {
+                selectedRequestIds.clear();
+                const selectAllVisibleEl = document.getElementById('selectAllVisible');
+                if (selectAllVisibleEl) {
+                    selectAllVisibleEl.checked = false;
+                    selectAllVisibleEl.indeterminate = false;
+                }
+                const selectedCountEl = document.getElementById('selectedCount');
+                if (selectedCountEl) selectedCountEl.textContent = '0';
+            }
+
+            function syncBulkUI() {
+                const bulkBar = document.getElementById('bulkActionsBar');
+                if (!bulkBar) return;
+
+                const selectionEnabled = !['rejected', 'returned'].includes(currentRequestType);
+                bulkBar.style.display = selectionEnabled ? 'flex' : 'none';
+
+                const count = selectedRequestIds.size;
+                const selectedCountEl = document.getElementById('selectedCount');
+                if (selectedCountEl) selectedCountEl.textContent = String(count);
+
+                // Toggle buttons by current tab
+                const bulkApproveBtn = document.getElementById('bulkApproveBtn');
+                const bulkBorrowingBtn = document.getElementById('bulkBorrowingBtn');
+                const bulkReturnedBtn = document.getElementById('bulkReturnedBtn');
+                const bulkReturnDateWrap = document.getElementById('bulkReturnDateWrap');
+
+                if (bulkApproveBtn) bulkApproveBtn.style.display = (currentRequestType === 'pending') ? 'inline-block' : 'none';
+                if (bulkBorrowingBtn) bulkBorrowingBtn.style.display = (currentRequestType === 'approved') ? 'inline-block' : 'none';
+                if (bulkReturnedBtn) bulkReturnedBtn.style.display = (currentRequestType === 'borrowing' || currentRequestType === 'overdue') ? 'inline-block' : 'none';
+                if (bulkReturnDateWrap) bulkReturnDateWrap.style.display = (currentRequestType === 'approved') ? 'flex' : 'none';
+
+                if (currentRequestType === 'approved') {
+                    const bulkReturnDateInput = document.getElementById('bulkReturnDate');
+                    if (bulkReturnDateInput) {
+                        const d = new Date();
+                        d.setDate(d.getDate() + 1);
+                        const minDate = d.toISOString().split('T')[0];
+                        bulkReturnDateInput.min = minDate;
+                        if (!bulkReturnDateInput.value) bulkReturnDateInput.value = minDate;
+                    }
+                }
+
+                const enabled = count > 0;
+                if (bulkApproveBtn) bulkApproveBtn.disabled = !enabled;
+                if (bulkBorrowingBtn) bulkBorrowingBtn.disabled = !enabled;
+                if (bulkReturnedBtn) bulkReturnedBtn.disabled = !enabled;
+
+                // Select-all state (visible items only)
+                const selectAllVisibleEl = document.getElementById('selectAllVisible');
+                if (selectAllVisibleEl) {
+                    const visibleCount = lastRenderedRequestIds.length;
+                    const selectedVisible = lastRenderedRequestIds.filter(id => selectedRequestIds.has(id)).length;
+                    if (visibleCount === 0) {
+                        selectAllVisibleEl.checked = false;
+                        selectAllVisibleEl.indeterminate = false;
+                    } else {
+                        selectAllVisibleEl.checked = selectedVisible === visibleCount;
+                        selectAllVisibleEl.indeterminate = selectedVisible > 0 && selectedVisible < visibleCount;
+                    }
+                }
+            }
+
+            async function bulkUpdateSelected(targetStatus) {
+                const ids = Array.from(selectedRequestIds);
+                if (ids.length === 0) return;
+
+                const statusText = getStatusText(targetStatus);
+                const ok = confirm(`ยืนยันเปลี่ยนสถานะ ${ids.length} รายการ เป็น "${statusText}" ?`);
+                if (!ok) return;
+
+                // For bulk borrowing, allow one return_date for all non-locked requests
+                let bulkReturnDate = '';
+                if (targetStatus === 'borrowing') {
+                    const bulkReturnDateInput = document.getElementById('bulkReturnDate');
+                    bulkReturnDate = bulkReturnDateInput ? String(bulkReturnDateInput.value || '') : '';
+                }
+
+                const results = { success: 0, failed: 0 };
+                for (const requestId of ids) {
+                    const req = getRequestById(requestId);
+                    const hasLabKit = requestHasLabKit(req);
+                    const returnLocked = hasLabKit || !!(req && (req.return_locked === 1 || req.return_locked === '1'));
+
+                    if (targetStatus === 'borrowing' && hasLabKit) {
+                        const items = Array.isArray(req && req.items) ? req.items : [];
+                        const hasFixed = items.some(it => !!(it && it.fixed_return_at));
+                        if (!hasFixed) {
+                            alert('คำขอนี้เป็น “ชุดอุปกรณ์แลป” แต่ยังไม่ได้ตั้งวัน-เวลาคืน (fixed_return_at) กรุณาตั้งค่าที่หน้าอุปกรณ์ก่อน');
+                            return;
+                        }
+                    }
+                    const options = { silent: true, returnLocked };
+                    if (targetStatus === 'borrowing' && !returnLocked) {
+                        if (!bulkReturnDate) {
+                            alert('กรุณาเลือก “วันคืน” สำหรับคำขอที่ไม่ใช่ชุดอุปกรณ์แลป');
+                            return;
+                        }
+                        options.returnDate = bulkReturnDate;
+                    }
+                    const data = await submitStatusUpdate(requestId, targetStatus, '', options);
+                    if (data && data.success) results.success++;
+                    else results.failed++;
+                }
+
+                alert(`ทำรายการเสร็จสิ้น\nสำเร็จ: ${results.success}\nไม่สำเร็จ: ${results.failed}`);
+                clearSelection();
+                await loadBorrowRequests();
+            }
+
+            function formatDateTime(dateString) {
+                if (!dateString) return 'ไม่ระบุ';
+                const raw = String(dateString).trim();
+
+                // Handle date-only (YYYY-MM-DD) as local date to avoid timezone shifting
+                const mDateOnly = raw.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/);
+                if (mDateOnly) {
+                    const y = Number(mDateOnly[1]);
+                    const mo = Number(mDateOnly[2]);
+                    const d = Number(mDateOnly[3]);
+                    const date = new Date(y, mo - 1, d);
+                    if (Number.isNaN(date.getTime())) return 'ไม่ระบุ';
+                    return date.toLocaleDateString('th-TH');
+                }
+
+                // Handle MySQL DATETIME (YYYY-MM-DD HH:mm:ss[.ffffff])
+                const mysql = raw.replace(' ', 'T').replace(/\.[0-9]+$/, '');
+                let date = new Date(mysql);
+                if (Number.isNaN(date.getTime())) {
+                    date = new Date(raw);
+                }
+                if (Number.isNaN(date.getTime())) return 'ไม่ระบุ';
+                return date.toLocaleDateString('th-TH') + ' ' + date.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'});
+            }
+
+            function getStatusClass(status) {
+                switch(status) {
+                    case 'pending': return 'status-pending';
+                    case 'approved': return 'status-approved';
+                    case 'borrowing': return 'status-borrowing';
+                    case 'overdue': return 'status-overdue';
+                    case 'rejected': return 'status-rejected';
+                    case 'returned': return 'status-returned';
+                    case 'cancelled': return 'status-cancelled';
+                    default: return 'status-unknown';
+                }
+            }
+
+            function getStatusText(status) {
+                switch(status) {
+                    case 'pending': return '⏳ รอการอนุมัติ';
+                    case 'approved': return '✅ อนุมัติแล้ว';
+                    case 'borrowing': return '📦 กำลังยืมอยู่';
+                    case 'overdue': return '⏰ เกินกำหนด';
+                    case 'rejected': return '❌ ปฏิเสธแล้ว';
+                    case 'returned': return '🔄 คืนสำเร็จ';
+                    case 'cancelled': return '🚫 ยกเลิกแล้ว';
+                    default: return '❓ ไม่ทราบสถานะ';
+                }
+            }
+
+            function getActionButtons(request) {
+                if (request.status === 'pending') {
+                    return `<div class="btn-group" role="group">
+                        <button class="btn btn-success btn-sm" onclick="updateRequestStatus(${request.id}, 'approved')" title="อนุมัติคำขอ">
+                            <i class="bi bi-check-circle"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="updateRequestStatus(${request.id}, 'rejected')" title="ปฏิเสธคำขอ">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="emergencyDeleteRequest(${request.id})" title="ลบคำขอฉุกเฉิน">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>`;
+                } else if (request.status === 'approved') {
+                    const hasLabKit = requestHasLabKit(request);
+                    const returnLocked = hasLabKit || (request && (request.return_locked === 1 || request.return_locked === '1'));
+                    const titleText = returnLocked
+                        ? 'ยืนยันการยืม (ชุดอุปกรณ์แลป: ล็อควันคืนอัตโนมัติ)'
+                        : 'ยืนยันการยืมและกำหนดวันคืน';
+                    return `<div class="btn-group" role="group">
+                        <button class="btn btn-info btn-sm" onclick="updateRequestStatus(${request.id}, 'borrowing')" title="${titleText}">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>ยืนยันการยืม
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="emergencyDeleteRequest(${request.id})" title="ลบคำขอฉุกเฉิน">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>`;
+                } else if (request.status === 'borrowing' || request.status === 'overdue') {
+                    const overdue = (request.status === 'overdue') || isOverdue(request);
+                    let buttons = `<button class="btn btn-info btn-sm me-2" onclick="updateRequestStatus(${request.id}, 'returned')" title="ทำเครื่องหมายคืนแล้ว">
+                        <i class="bi bi-arrow-return-left me-1"></i>คืนแล้ว
+                    </button>`;
+
+                    // Allow issuing claim invoice while still borrowing (e.g. แจ้งสูญหาย/ชำรุด หรือออกเอกสารเตรียมเรียกเก็บ)
+                    buttons += `<button class="btn btn-danger btn-sm me-2" onclick="issueClaimInvoice(${request.id}, '')" title="ออกใบเรียกเก็บ/บันทึกเป็น PDF">
+                        <i class="bi bi-receipt-cutoff me-1"></i>ใบเรียกเก็บ
+                    </button>`;
+
+                    if (overdue) {
+                        buttons += `<button class="btn btn-warning btn-sm" onclick="sendOverdueEmail(${request.id})" title="ส่งอีเมลแจ้งเตือนผู้ยืม">
+                            <i class="bi bi-envelope-exclamation me-1"></i>ส่งอีเมลเตือน
+                        </button>`;
+                    }
+
+                    buttons += `<button class="btn btn-outline-danger btn-sm ms-2" onclick="emergencyDeleteRequest(${request.id})" title="ลบคำขอฉุกเฉิน">
+                        <i class="bi bi-trash3 me-1"></i>ลบฉุกเฉิน
+                    </button>`;
+
+                    return buttons;
+                } else if (request.status === 'returned') {
+                    return `<button class="btn btn-danger btn-sm" onclick="issueClaimInvoice(${request.id}, 'damaged')" title="ออกใบเรียกเก็บกรณีอุปกรณ์ชำรุด/สูญหายหลังคืน">
+                        <i class="bi bi-receipt-cutoff me-1"></i>ใบเรียกเก็บ (ชำรุด)
+                    </button>`;
+                }
+                return '<span class="text-muted small"><i class="bi bi-dash-circle me-1"></i>ไม่มีการดำเนินการ</span>';
+            }
+
+            function isOverdue(request) {
+                if (!request.return_date) return false;
+
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                const dueRaw = new Date(request.return_date);
+                const dueDate = new Date(dueRaw.getFullYear(), dueRaw.getMonth(), dueRaw.getDate());
+
+                return dueDate < today;
+            }
+
+            // Make functions global so they can be called from HTML
+            window.updateRequestStatus = function(requestId, newStatus) {
+                const statusText = getStatusText(newStatus);
+                const modal = new bootstrap.Modal(document.getElementById('actionModal'));
+                
+                document.getElementById('modalTitle').textContent = 'ยืนยัน' + statusText;
+                document.getElementById('modalMessage').textContent = 'คุณต้องการเปลี่ยนสถานะคำขอเป็น "' + statusText + '" หรือไม่?';
+                
+                // แสดง input สำหรับเหตุผลถ้าเป็นการปฏิเสธ
+                const inputSection = document.getElementById('modalInputSection');
+                const borrowSection = document.getElementById('borrowDetailsSection');
+                const borrowReturnDateInput = document.getElementById('borrowReturnDate');
+                if (newStatus === 'rejected') {
+                    inputSection.style.display = 'block';
+                } else {
+                    inputSection.style.display = 'none';
+                    document.getElementById('reasonInput').value = '';
+                }
+
+                // แสดงส่วนกำหนดวันคืนเมื่อเปลี่ยนเป็นสถานะกำลังยืม
+                if (newStatus === 'borrowing') {
+                    const request = getRequestById(requestId);
+                    const hasLabKit = requestHasLabKit(request);
+                    const returnLocked = hasLabKit || !!(request && (request.return_locked === 1 || request.return_locked === '1'));
+
+                    if (hasLabKit) {
+                        const items = Array.isArray(request && request.items) ? request.items : [];
+                        const hasFixed = items.some(it => !!(it && it.fixed_return_at));
+                        if (!hasFixed) {
+                            alert('คำขอนี้เป็น “ชุดอุปกรณ์แลป” แต่ยังไม่ได้ตั้งวัน-เวลาคืน (fixed_return_at) กรุณาตั้งค่าที่หน้าอุปกรณ์ก่อน');
+                            return;
+                        }
+                    }
+
+                    if (returnLocked) {
+                        // ชุดอุปกรณ์แลป: ล็อควันคืนไว้แล้ว ไม่ต้องกรอกวันคืน
+                        borrowSection.style.display = 'none';
+                        borrowReturnDateInput.value = '';
+                        document.getElementById('modalMessage').textContent = 'คุณต้องการเปลี่ยนสถานะคำขอเป็น "' + statusText + '" หรือไม่? (ชุดอุปกรณ์แลป: ระบบล็อควันคืนอัตโนมัติ)';
+                    } else {
+                        borrowSection.style.display = 'block';
+                        // ตั้งค่าให้คืนได้อย่างน้อยพรุ่งนี้เป็นต้นไป
+                        const today = new Date();
+                        today.setDate(today.getDate() + 1);
+                        const minDate = today.toISOString().split('T')[0];
+                        borrowReturnDateInput.min = minDate;
+                        if (!borrowReturnDateInput.value) {
+                            borrowReturnDateInput.value = minDate;
+                        }
+                    }
+                } else {
+                    borrowSection.style.display = 'none';
+                    borrowReturnDateInput.value = '';
+                }
+                
+                const confirmBtn = document.getElementById('confirmActionBtn');
+                confirmBtn.onclick = function() {
+                    const reason = document.getElementById('reasonInput').value;
+                    const request = getRequestById(requestId);
+                    const hasLabKit = requestHasLabKit(request);
+                    const returnLocked = hasLabKit || !!(request && (request.return_locked === 1 || request.return_locked === '1'));
+                    submitStatusUpdate(requestId, newStatus, reason, { returnLocked });
+                    modal.hide();
+                };
+                
+                modal.show();
+            };
+
+            window.emergencyDeleteRequest = async function(requestId) {
+                try {
+                    const request = getRequestById(requestId);
+                    const status = String(request && request.status ? request.status : '').trim();
+                    const statusText = getStatusText(status || '');
+
+                    if (!['pending', 'approved', 'borrowing', 'overdue'].includes(status)) {
+                        alert('ลบฉุกเฉินได้เฉพาะสถานะ: รอการอนุมัติ/อนุมัติแล้ว/กำลังยืมอยู่/เกินกำหนด');
+                        return;
+                    }
+
+                    const reason = prompt('หมายเหตุ/เหตุผลในการลบฉุกเฉิน (แนะนำให้กรอกเพื่อบันทึก):', '');
+                    if (reason === null) return; // cancelled
+
+                    if (['borrowing', 'overdue'].includes(status)) {
+                        const okWarn = confirm(
+                            `คำเตือน: คำขอนี้อยู่ในสถานะ "${statusText}"\n\n` +
+                            `การลบฉุกเฉินจะ “ลบถาวร” และโดยปกติจะคืนสต็อก + คืนเครดิตให้ผู้ใช้\n` +
+                            `โปรดใช้เมื่อข้อมูลค้าง/เสียหาย และต้องการกู้ระบบเท่านั้น\n\n` +
+                            `ยืนยันดำเนินการต่อ?`
+                        );
+                        if (!okWarn) return;
+                    }
+
+                    const ok = confirm(`ยืนยันลบคำขอฉุกเฉิน #${requestId} (${statusText}) ?\n\nการดำเนินการนี้ย้อนกลับไม่ได้`);
+                    if (!ok) return;
+
+                    const payload = {
+                        request_id: requestId,
+                        restore_stock: true,
+                        restore_credit: true,
+                        reason: String(reason || '').trim(),
+                    };
+
+                    const res = await fetch('../backend/emergency_delete_request.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify(payload),
+                    });
+
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data || !data.success) {
+                        alert('ลบฉุกเฉินไม่สำเร็จ: ' + (data && data.message ? data.message : `HTTP ${res.status}`));
+                        return;
+                    }
+
+                    let msg = 'ลบคำขอฉุกเฉินเรียบร้อยแล้ว';
+                    if (data.rows_deleted !== undefined) msg += `\nลบรายการ: ${data.rows_deleted} แถว`;
+                    if (data.refunded_credit && Number(data.refunded_credit) !== 0) {
+                        msg += `\nคืนเครดิต: ฿${Number(data.refunded_credit).toFixed(2)}`;
+                    }
+                    if (data.new_credit !== undefined && data.new_credit !== null) {
+                        msg += `\nเครดิตคงเหลือ: ฿${Number(data.new_credit).toFixed(2)}`;
+                    }
+                    if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+                        msg += `\n\nหมายเหตุ:`;
+                        for (const w of data.warnings) {
+                            if (w) msg += `\n- ${String(w)}`;
+                        }
+                    }
+                    alert(msg);
+
+                    await loadBorrowRequests();
+                } catch (e) {
+                    console.error(e);
+                    alert('เกิดข้อผิดพลาดในการลบฉุกเฉิน');
+                }
+            };
+
+            window.loadBorrowRequests = loadBorrowRequests;
+
+            // ===== Auto Cleanup Settings (Returned/Rejected retention) =====
+            function hideCleanupResult() {
+                const el = document.getElementById('cleanupRunResult');
+                if (!el) return;
+                el.style.display = 'none';
+                el.innerHTML = '';
+            }
+
+            function getSelectedCleanupMode() {
+                const termEl = document.getElementById('cleanupModeTerm');
+                return termEl && termEl.checked ? 'term' : 'days';
+            }
+
+            function setCleanupModeUI(mode) {
+                const daysSection = document.getElementById('cleanupDaysSection');
+                const termSection = document.getElementById('cleanupTermSection');
+                const modeDaysEl = document.getElementById('cleanupModeDays');
+                const modeTermEl = document.getElementById('cleanupModeTerm');
+
+                const resolved = (mode === 'term') ? 'term' : 'days';
+                if (modeDaysEl) modeDaysEl.checked = resolved === 'days';
+                if (modeTermEl) modeTermEl.checked = resolved === 'term';
+
+                if (daysSection) daysSection.style.display = resolved === 'days' ? 'block' : 'none';
+                if (termSection) termSection.style.display = resolved === 'term' ? 'block' : 'none';
+
+                if (resolved === 'term') {
+                    // Best-effort load terms (do not block UI)
+                    loadCleanupTerms().catch(() => {});
+                }
+            }
+
+            function showCleanupResult(html) {
+                const el = document.getElementById('cleanupRunResult');
+                if (!el) return;
+                el.style.display = 'block';
+                el.innerHTML = html;
+            }
+
+            async function loadCleanupSettings() {
+                try {
+                    const res = await fetch('../backend/cleanup_requests.php', { credentials: 'include' });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message || 'โหลดการตั้งค่าไม่สำเร็จ');
+                    const s = data.settings || {};
+                    cleanupLastLoadedSettings = s;
+                    document.getElementById('cleanupEnabled').checked = !!s.enabled;
+                    document.getElementById('cleanupReturnedDays').value = s.returned_days ?? 365;
+                    document.getElementById('cleanupRejectedDays').value = s.rejected_days ?? 365;
+                    document.getElementById('cleanupLastRunAt').textContent = s.last_run_at ? s.last_run_at : '-';
+
+                    setCleanupModeUI(s.mode || 'days');
+                    hideCleanupResult();
+                } catch (e) {
+                    console.error(e);
+                    alert(e.message || 'โหลดการตั้งค่าไม่สำเร็จ');
+                }
+            }
+
+            async function loadCleanupTerms() {
+                const res = await fetch('../backend/cleanup_requests.php', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'list_terms' })
+                });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.message || 'โหลดรายการเทอมไม่สำเร็จ');
+                cleanupTerms = Array.isArray(data.terms) ? data.terms : [];
+                renderCleanupTermSelect();
+
+                // Restore selection from settings (best-effort)
+                const desiredId = cleanupLastLoadedSettings && cleanupLastLoadedSettings.term_id ? Number(cleanupLastLoadedSettings.term_id) : 0;
+                const selectEl = document.getElementById('cleanupTermSelect');
+                if (selectEl && desiredId > 0) {
+                    selectEl.value = String(desiredId);
+                }
+                syncTermFormFromSelection();
+            }
+
+            function renderCleanupTermSelect() {
+                const selectEl = document.getElementById('cleanupTermSelect');
+                if (!selectEl) return;
+
+                const options = [];
+                options.push(`<option value="">— เลือกเทอม —</option>`);
+                cleanupTerms.forEach((t) => {
+                    const id = t && t.id ? Number(t.id) : 0;
+                    if (!id) return;
+                    const name = String(t.name || `เทอม #${id}`);
+                    const range = `${String(t.start_date || '')} ถึง ${String(t.end_date || '')}`;
+                    const cleaned = t.cleaned_at ? ' (ลบแล้ว)' : '';
+                    options.push(`<option value="${id}">${escapeHtml(name)} — ${escapeHtml(range)}${escapeHtml(cleaned)}</option>`);
+                });
+                selectEl.innerHTML = options.join('');
+            }
+
+            function getSelectedTermId() {
+                const selectEl = document.getElementById('cleanupTermSelect');
+                const id = selectEl ? Number(selectEl.value) : 0;
+                return Number.isFinite(id) ? id : 0;
+            }
+
+            function findTermById(termId) {
+                const idNum = Number(termId);
+                if (!Number.isFinite(idNum) || idNum <= 0) return null;
+                return cleanupTerms.find(t => Number(t.id) === idNum) || null;
+            }
+
+            function syncTermFormFromSelection() {
+                const term = findTermById(getSelectedTermId());
+                const nameEl = document.getElementById('cleanupTermName');
+                const startEl = document.getElementById('cleanupTermStart');
+                const endEl = document.getElementById('cleanupTermEnd');
+                const cleanedAtEl = document.getElementById('cleanupTermCleanedAt');
+
+                if (!term) {
+                    if (nameEl) nameEl.value = '';
+                    if (startEl) startEl.value = '';
+                    if (endEl) endEl.value = '';
+                    if (cleanedAtEl) cleanedAtEl.textContent = '-';
+                    return;
+                }
+
+                if (nameEl) nameEl.value = term.name || '';
+                if (startEl) startEl.value = term.start_date || '';
+                if (endEl) endEl.value = term.end_date || '';
+                if (cleanedAtEl) cleanedAtEl.textContent = term.cleaned_at ? String(term.cleaned_at) : '-';
+            }
+
+            function prepareNewTerm() {
+                const selectEl = document.getElementById('cleanupTermSelect');
+                const nameEl = document.getElementById('cleanupTermName');
+                const startEl = document.getElementById('cleanupTermStart');
+                const endEl = document.getElementById('cleanupTermEnd');
+                const cleanedAtEl = document.getElementById('cleanupTermCleanedAt');
+
+                if (selectEl) selectEl.value = '';
+
+                const today = new Date();
+                const isoToday = today.toISOString().slice(0, 10);
+                const end = new Date(today);
+                end.setMonth(end.getMonth() + 4);
+                const isoEnd = end.toISOString().slice(0, 10);
+
+                if (nameEl) {
+                    nameEl.value = `เทอมใหม่ ${today.getFullYear() + 543}`;
+                }
+                if (startEl) startEl.value = isoToday;
+                if (endEl) endEl.value = isoEnd;
+                if (cleanedAtEl) cleanedAtEl.textContent = '-';
+            }
+
+            async function saveSelectedOrNewTerm() {
+                try {
+                    const termId = getSelectedTermId();
+                    const name = document.getElementById('cleanupTermName')?.value || '';
+                    const start_date = document.getElementById('cleanupTermStart')?.value || '';
+                    const end_date = document.getElementById('cleanupTermEnd')?.value || '';
+
+                    const payload = {
+                        action: 'save_term',
+                        term_id: termId > 0 ? termId : 0,
+                        name,
+                        start_date,
+                        end_date
+                    };
+
+                    const res = await fetch('../backend/cleanup_requests.php', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message || 'บันทึกเทอมไม่สำเร็จ');
+
+                    cleanupTerms = Array.isArray(data.terms) ? data.terms : cleanupTerms;
+                    renderCleanupTermSelect();
+
+                    const savedId = data.term && data.term.id ? Number(data.term.id) : 0;
+                    const selectEl = document.getElementById('cleanupTermSelect');
+                    if (selectEl && savedId > 0) {
+                        selectEl.value = String(savedId);
+                    }
+                    syncTermFormFromSelection();
+                    alert(data.message || 'บันทึกเทอมเรียบร้อย');
+                } catch (e) {
+                    console.error(e);
+                    alert(e.message || 'บันทึกเทอมไม่สำเร็จ');
+                }
+            }
+
+            async function deleteSelectedTerm() {
+                try {
+                    const termId = getSelectedTermId();
+                    if (termId <= 0) {
+                        alert('กรุณาเลือกเทอมที่ต้องการลบ');
+                        return;
+                    }
+                    const term = findTermById(termId);
+                    const ok = confirm(`ยืนยันลบเทอม "${term ? term.name : termId}" ?`);
+                    if (!ok) return;
+
+                    const res = await fetch('../backend/cleanup_requests.php', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'delete_term', term_id: termId })
+                    });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message || 'ลบเทอมไม่สำเร็จ');
+
+                    cleanupTerms = Array.isArray(data.terms) ? data.terms : [];
+                    renderCleanupTermSelect();
+                    prepareNewTerm();
+                    alert(data.message || 'ลบเทอมเรียบร้อย');
+                } catch (e) {
+                    console.error(e);
+                    alert(e.message || 'ลบเทอมไม่สำเร็จ');
+                }
+            }
+
+            async function saveCleanupSettings() {
+                try {
+                    const mode = getSelectedCleanupMode();
+                    const termId = getSelectedTermId();
+                    if (mode === 'term' && termId <= 0) {
+                        throw new Error('กรุณาเลือกเทอมสำหรับโหมด “ตามเทอม”');
+                    }
+                    const payload = {
+                        action: 'save',
+                        enabled: document.getElementById('cleanupEnabled').checked,
+                        mode,
+                        term_id: mode === 'term' ? termId : 0,
+                        returned_days: Number(document.getElementById('cleanupReturnedDays').value || 365),
+                        rejected_days: Number(document.getElementById('cleanupRejectedDays').value || 365)
+                    };
+
+                    const res = await fetch('../backend/cleanup_requests.php', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message || 'บันทึกไม่สำเร็จ');
+                    const s = data.settings || {};
+                    cleanupLastLoadedSettings = s;
+                    document.getElementById('cleanupLastRunAt').textContent = s.last_run_at ? s.last_run_at : '-';
+                    alert(data.message || 'บันทึกการตั้งค่าเรียบร้อย');
+                } catch (e) {
+                    console.error(e);
+                    alert(e.message || 'บันทึกการตั้งค่าไม่สำเร็จ');
+                }
+            }
+
+            async function runCleanupInternal(dryRun) {
+                try {
+                    const mode = getSelectedCleanupMode();
+                    const termId = getSelectedTermId();
+                    if (mode === 'term' && termId <= 0) {
+                        throw new Error('กรุณาเลือกเทอม');
+                    }
+
+                    const payload = {
+                        action: 'run',
+                        mode,
+                        term_id: mode === 'term' ? termId : 0,
+                        dry_run: !!dryRun,
+                        returned_days: Number(document.getElementById('cleanupReturnedDays').value || 365),
+                        rejected_days: Number(document.getElementById('cleanupRejectedDays').value || 365)
+                    };
+
+                    const res = await fetch('../backend/cleanup_requests.php', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.message || 'ทำรายการไม่สำเร็จ');
+
+                    const run = data.run || {};
+
+                    const title = dryRun ? 'สรุปรายการที่จะลบ (ยังไม่ลบจริง)' : 'สรุปการลบข้อมูล';
+                    if (run.mode === 'term') {
+                        const t = run.term || {};
+                        const label = `${t.name || 'เทอม'} (${t.start_date || ''} ถึง ${t.end_date || ''})`;
+                        const line = dryRun
+                            ? `Returned/Rejected: ${t.eligible_groups || 0} กลุ่ม / ${t.eligible_rows || 0} แถว`
+                            : `Returned/Rejected: ลบ ${t.groups_deleted || 0} กลุ่ม / ${t.rows_deleted || 0} แถว`;
+                        showCleanupResult(`
+                            <div class="alert ${dryRun ? 'alert-info' : 'alert-success'} mb-0">
+                                <div class="fw-semibold mb-1">${title}</div>
+                                <div class="small">โหมด: ตามเทอม</div>
+                                <div class="small">เทอม: ${escapeHtml(label)}</div>
+                                <div class="small">${escapeHtml(line)}</div>
+                            </div>
+                        `);
+
+                        // Refresh terms list + cleaned_at
+                        await loadCleanupTerms();
+                    } else {
+                        const returned = run.returned || {};
+                        const rejected = run.rejected || {};
+
+                        const returnedLine = dryRun
+                            ? `Returned: ${returned.eligible_groups || 0} กลุ่ม / ${returned.eligible_rows || 0} แถว`
+                            : `Returned: ลบ ${returned.groups_deleted || 0} กลุ่ม / ${returned.rows_deleted || 0} แถว`;
+                        const rejectedLine = dryRun
+                            ? `Rejected: ${rejected.eligible_groups || 0} กลุ่ม / ${rejected.eligible_rows || 0} แถว`
+                            : `Rejected: ลบ ${rejected.groups_deleted || 0} กลุ่ม / ${rejected.rows_deleted || 0} แถว`;
+
+                        showCleanupResult(`
+                            <div class="alert ${dryRun ? 'alert-info' : 'alert-success'} mb-0">
+                                <div class="fw-semibold mb-1">${title}</div>
+                                <div class="small">โหมด: ตามจำนวนวัน</div>
+                                <div class="small">${returnedLine}</div>
+                                <div class="small">${rejectedLine}</div>
+                            </div>
+                        `);
+                    }
+
+                    if (data.settings) {
+                        document.getElementById('cleanupLastRunAt').textContent = data.settings.last_run_at ? data.settings.last_run_at : '-';
+                    }
+
+                    // Refresh list if we actually deleted
+                    if (!dryRun) {
+                        loadBorrowRequests();
+                    }
+                } catch (e) {
+                    console.error(e);
+                    showCleanupResult(`<div class="alert alert-danger mb-0">${e.message || 'ทำรายการไม่สำเร็จ'}</div>`);
+                }
+            }
+
+            // Expose globals for HTML onclick
+            window.openCleanupSettingsModal = function() {
+                if (!cleanupModalInstance) {
+                    alert('ไม่สามารถเปิดหน้าต่างตั้งค่าการลบอัตโนมัติได้');
+                    return;
+                }
+                Promise.all([
+                    loadCleanupSettings(),
+                    loadCleanupTerms().catch(() => {})
+                ]).finally(() => cleanupModalInstance.show());
+            };
+
+            window.saveCleanupSettings = function() {
+                return saveCleanupSettings();
+            };
+
+            window.runCleanupDryRun = function() {
+                return runCleanupInternal(true);
+            };
+
+            window.runCleanupNow = function() {
+                const mode = getSelectedCleanupMode();
+                const msg = mode === 'term'
+                    ? 'ยืนยันลบข้อมูลคำขอ (Returned/Rejected) ตามเทอมที่เลือก?\n\nแนะนำให้กด “ดูจำนวนที่จะลบ” ก่อน'
+                    : 'ยืนยันลบข้อมูลคำขอเก่าตามจำนวนวันที่ตั้งค่าไว้?\n\nแนะนำให้กด “ดูจำนวนที่จะลบ” ก่อน';
+                const ok = confirm(msg);
+                if (!ok) return;
+                return runCleanupInternal(false);
+            };
+
+            window.sendOverdueEmail = async function(requestId) {
+                const confirmSend = confirm(`คุณต้องการส่งอีเมลแจ้งเตือนให้ผู้ยืมสำหรับคำขอ #${requestId} หรือไม่?`);
+                if (!confirmSend) return;
+
+                try {
+                    const response = await fetch('../backend/send_overdue_email.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ request_id: requestId })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        alert(data.message || 'ส่งอีเมลแจ้งเตือนผู้ยืมเรียบร้อยแล้ว');
+                    } else {
+                        alert('ส่งอีเมลไม่สำเร็จ: ' + (data.message || 'ไม่สามารถส่งอีเมลแจ้งเตือนได้'));
+                    }
+                } catch (error) {
+                    console.error('sendOverdueEmail error:', error);
+                    alert('เกิดข้อผิดพลาดในการส่งอีเมลแจ้งเตือน');
+                }
+            };
+
+            function escapeHtml(value) {
+                if (value === null || value === undefined) return '';
+                return String(value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function formatMoney(amount) {
+                const numberValue = Number(amount || 0);
+                return new Intl.NumberFormat('th-TH', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(numberValue);
+            }
+
+            function formatDateThai(dateString) {
+                if (!dateString) return '-';
+                const date = new Date(dateString);
+                if (Number.isNaN(date.getTime())) return '-';
+                return date.toLocaleDateString('th-TH');
+            }
+
+            function daysLate(returnDate) {
+                if (!returnDate) return 0;
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const dueRaw = new Date(returnDate);
+                const dueDate = new Date(dueRaw.getFullYear(), dueRaw.getMonth(), dueRaw.getDate());
+                const diffMs = today.getTime() - dueDate.getTime();
+                return Math.max(0, Math.floor(diffMs / (24 * 60 * 60 * 1000)));
+            }
+
+            function getRequestById(requestId) {
+                const idNumber = Number(requestId);
+                return allRequests.find(r => Number(r.id) === idNumber) || null;
+            }
+
+            function buildDefaultClaimReason(request, resolvedType) {
+                const lateDays = daysLate(request.return_date);
+                if (resolvedType === 'damaged') {
+                    return 'ผู้ใช้คืนอุปกรณ์แล้ว แต่อุปกรณ์ชำรุด/สูญหาย';
+                }
+                return `ผู้ใช้ไม่คืนอุปกรณ์/เกินกำหนดคืน ${lateDays > 0 ? `(เกินกำหนด ${lateDays} วัน)` : ''}`;
+            }
+
+            function normalizeRequestItems(request) {
+                const items = Array.isArray(request.items) && request.items.length
+                    ? request.items
+                    : [{
+                        name: request.equipment_name || 'ไม่ระบุอุปกรณ์',
+                        type: request.equipment_type || '',
+                        quantity: Number(request.borrow_amount || 1),
+                        price: Number(request.price || 0)
+                    }];
+
+                const normalizedItems = items.map((item, index) => {
+                    const qty = Number(item.quantity || item.borrow_amount || 1);
+                    const price = Number(item.price || 0);
+                    const subtotal = qty * price;
+                    return {
+                        no: index + 1,
+                        name: item.name || item.equipment_name || '-',
+                        type: item.type || item.equipment_type || '',
+                        quantity: Number.isFinite(qty) ? qty : 1,
+                        price: Number.isFinite(price) ? price : 0,
+                        subtotal: Number.isFinite(subtotal) ? subtotal : 0
+                    };
+                });
+
+                const computedTotal = normalizedItems.reduce((sum, item) => sum + (Number(item.subtotal) || 0), 0);
+                return { normalizedItems, computedTotal };
+            }
+
+            function openClaimInvoiceModal(requestId, claimType = '') {
+                const request = getRequestById(requestId);
+                if (!request) {
+                    alert('ไม่พบข้อมูลคำขอสำหรับออกใบเรียกเก็บ');
+                    return;
+                }
+                if (!claimModalInstance) {
+                    alert('ไม่สามารถเปิดหน้าต่างฟอร์มออกใบเรียกเก็บได้');
+                    return;
+                }
+
+                const { normalizedItems, computedTotal } = normalizeRequestItems(request);
+
+                const borrowerName = request.user_name || `${(request.first_name || '').trim()} ${(request.last_name || '').trim()}`.trim() || request.username || '-';
+                const defaultType = (request.status === 'returned') ? 'damaged' : 'overdue';
+                const resolvedType = (claimType || defaultType).trim().toLowerCase();
+
+                claimContext = {
+                    request,
+                    normalizedItems,
+                    computedTotal
+                };
+
+                // Reset touched states
+                claimReasonTouched = false;
+                claimDetailTouched = false;
+
+                document.getElementById('claimRequestRef').textContent = `#${request.id}`;
+                document.getElementById('claimBorrowerName').textContent = borrowerName;
+                document.getElementById('claimItemCount').textContent = String(normalizedItems.length);
+                document.getElementById('claimComputedTotal').textContent = formatMoney(computedTotal);
+                document.getElementById('claimComputedTotalInput').value = formatMoney(computedTotal);
+
+                const typeSelect = document.getElementById('claimTypeSelect');
+                typeSelect.value = ['overdue', 'damaged'].includes(resolvedType) ? resolvedType : defaultType;
+
+                document.getElementById('claimAmountInput').value = '';
+                document.getElementById('claimReasonInput').value = buildDefaultClaimReason(request, typeSelect.value);
+                document.getElementById('claimDetailInput').value = '';
+
+                claimModalInstance.show();
+            }
+
+            function parseAmountOverride(rawValue) {
+                const cleaned = String(rawValue || '').trim();
+                if (cleaned === '') return null;
+                const parsed = Number(cleaned.replace(/,/g, ''));
+                if (!Number.isFinite(parsed) || parsed < 0) return null;
+                return parsed;
+            }
+
+            function createClaimInvoiceFromModal() {
+                const typeSelect = document.getElementById('claimTypeSelect');
+                const amountRaw = document.getElementById('claimAmountInput').value;
+                const reasonRaw = document.getElementById('claimReasonInput').value;
+                const detailRaw = document.getElementById('claimDetailInput').value;
+
+                const resolvedType = (typeSelect.value || '').trim().toLowerCase();
+                if (!['overdue', 'damaged'].includes(resolvedType)) {
+                    alert('ประเภทใบเรียกเก็บไม่ถูกต้อง');
+                    return;
+                }
+                if (!claimContext || !claimContext.request) {
+                    alert('ไม่พบข้อมูลสำหรับออกใบเรียกเก็บ');
+                    return;
+                }
+
+                const reasonLine = String(reasonRaw || '').trim() || buildDefaultClaimReason(claimContext.request, resolvedType);
+                const detailText = String(detailRaw || '').trim();
+
+                const overrideAmount = parseAmountOverride(amountRaw);
+                const computedTotal = Number(claimContext.computedTotal || 0);
+                const claimAmount = (overrideAmount === null) ? computedTotal : overrideAmount;
+
+                // Close modal first (prevents focus/popup issues)
+                try { claimModalInstance.hide(); } catch (e) {}
+
+                openClaimInvoiceWindow({
+                    request: claimContext.request,
+                    resolvedType,
+                    reasonLine,
+                    detailText,
+                    normalizedItems: claimContext.normalizedItems,
+                    computedTotal,
+                    claimAmount
+                });
+            }
+
+            function openClaimInvoiceWindow({ request, resolvedType, reasonLine, detailText, normalizedItems, computedTotal, claimAmount }) {
+                const now = new Date();
+                const docDate = now.toLocaleDateString('th-TH');
+                const docId = `CLM-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${request.id}`;
+                const borrowerName = request.user_name || `${(request.first_name || '').trim()} ${(request.last_name || '').trim()}`.trim() || request.username || '-';
+
+                const rowsHtml = normalizedItems.map(item => `
+                    <tr>
+                        <td class="center">${item.no}</td>
+                        <td>
+                            <div class="name">${escapeHtml(item.name)}</div>
+                            ${item.type ? `<div class="muted">ประเภท: ${escapeHtml(item.type)}</div>` : ''}
+                        </td>
+                        <td class="center">${escapeHtml(item.quantity)}</td>
+                        <td class="right">${formatMoney(item.price)}</td>
+                        <td class="right">${formatMoney(item.subtotal)}</td>
+                    </tr>
+                `).join('');
+
+                const invoiceHtml = `
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ใบเรียกเก็บค่าอุปกรณ์ - คำขอ #${escapeHtml(request.id)}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --border:#1f2937; --muted:#6b7280; }
+        *{ box-sizing:border-box; }
+        body{ font-family:'Kanit',sans-serif; margin:24px; color:#111827; }
+        .header{ display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+        .title{ font-size:20px; font-weight:700; margin:0; }
+        .subtitle{ margin:4px 0 0 0; color:var(--muted); }
+        .meta{ text-align:right; }
+        .meta .id{ font-weight:700; }
+        .box{ border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:14px; }
+        .grid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+        .row{ display:flex; gap:8px; }
+        .label{ min-width:120px; color:var(--muted); }
+        .editable{ border:1px dashed #9ca3af; border-radius:10px; padding:10px; min-height:44px; background:#fff; }
+        .editable:focus{ outline:2px solid rgba(59,130,246,0.35); outline-offset:2px; }
+        .hint{ color:var(--muted); font-size:12px; margin-top:6px; }
+        table{ width:100%; border-collapse:collapse; margin-top:12px; }
+        th,td{ border:1px solid var(--border); padding:10px; vertical-align:top; }
+        th{ background:#f3f4f6; text-align:left; }
+        .center{ text-align:center; }
+        .right{ text-align:right; }
+        .muted{ color:var(--muted); font-size:12px; }
+        .name{ font-weight:600; }
+        .total{ display:flex; justify-content:flex-end; margin-top:10px; }
+        .total .card{ min-width:320px; border:1px solid var(--border); border-radius:12px; padding:12px; }
+        .total .line{ display:flex; justify-content:space-between; }
+        .total .grand{ font-size:18px; font-weight:700; }
+        .actions{ margin-top:14px; display:flex; gap:10px; }
+        .btn{ appearance:none; border:1px solid var(--border); background:#111827; color:white; padding:10px 14px; border-radius:10px; cursor:pointer; font-family:'Kanit',sans-serif; }
+        .btn.secondary{ background:white; color:#111827; }
+        .sign{ display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:24px; }
+        .sign .line{ margin-top:42px; border-top:1px solid var(--border); padding-top:8px; text-align:center; }
+        @media print {
+            body{ margin:0; }
+            .actions{ display:none; }
+            .box{ break-inside:avoid; }
+            .sign{ break-inside:avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1 class="title">ใบเรียกเก็บค่าอุปกรณ์</h1>
+            <p class="subtitle">ระบบยืม-คืนอุปกรณ์ (สำหรับเรียกเก็บค่าอุปกรณ์/ความเสียหาย)</p>
+        </div>
+        <div class="meta">
+            <div class="id">เลขที่เอกสาร: ${escapeHtml(docId)}</div>
+            <div>วันที่ออกเอกสาร: ${escapeHtml(docDate)}</div>
+        </div>
+    </div>
+
+    <div class="box grid">
+        <div>
+            <div class="row"><div class="label">ผู้ยืม</div><div>${escapeHtml(borrowerName)}</div></div>
+            <div class="row"><div class="label">รหัสนักศึกษา</div><div>${escapeHtml(request.student_id || '-')}</div></div>
+            <div class="row"><div class="label">อีเมล</div><div>${escapeHtml(request.email || '-')}</div></div>
+            <div class="row"><div class="label">เบอร์โทร</div><div>${escapeHtml(request.phone || '-')}</div></div>
+        </div>
+        <div>
+            <div class="row"><div class="label">อ้างอิงคำขอ</div><div>#${escapeHtml(request.id)}</div></div>
+            <div class="row"><div class="label">วันที่เริ่มยืม</div><div>${escapeHtml(formatDateThai(request.borrow_date))}</div></div>
+            <div class="row"><div class="label">กำหนดคืน</div><div>${escapeHtml(formatDateThai(request.return_date))}</div></div>
+            <div class="row" style="align-items:flex-start;">
+                <div class="label">เหตุผล</div>
+                <div style="flex:1;">
+                    <div id="reasonEditable" class="editable" contenteditable="true">${escapeHtml(reasonLine)}</div>
+                    <div class="hint">คลิกเพื่อแก้ไขเหตุผลได้ก่อนพิมพ์/Save as PDF</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="row" style="align-items:flex-start;">
+            <div class="label">รายละเอียดเพิ่มเติม</div>
+            <div style="flex:1;">
+                <div id="detailEditable" class="editable" contenteditable="true">${escapeHtml(detailText || '')}</div>
+                <div class="hint">เช่น รายละเอียดความเสียหาย/เลขครุภัณฑ์/หมายเหตุการชำระ</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="box">
+        <div style="font-weight:700; margin-bottom:6px;">รายการอุปกรณ์</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:56px" class="center">#</th>
+                    <th>รายการ</th>
+                    <th style="width:90px" class="center">จำนวน</th>
+                    <th style="width:140px" class="right">ราคาต่อหน่วย</th>
+                    <th style="width:140px" class="right">รวม</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rowsHtml}
+            </tbody>
+        </table>
+
+        <div class="total">
+            <div class="card">
+                <div class="line"><div class="muted">ยอดรวมคำนวณ</div><div>${formatMoney(computedTotal)} บาท</div></div>
+                <div class="line grand" style="margin-top:6px;"><div>ยอดเรียกเก็บ</div><div>${formatMoney(claimAmount)} บาท</div></div>
+                <div class="muted" style="margin-top:6px;">หมายเหตุ: เจ้าหน้าที่สามารถปรับยอดเรียกเก็บได้ตามสภาพความเสียหาย/นโยบายหน่วยงาน</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="box">
+        <div style="font-weight:700; margin-bottom:6px;">ข้อความแจ้งเรียกเก็บ</div>
+        <div class="muted">โปรดชำระค่าอุปกรณ์/ความเสียหายตามยอดเรียกเก็บข้างต้นภายในระยะเวลาที่หน่วยงานกำหนด หากมีข้อโต้แย้งโปรดติดต่อเจ้าหน้าที่</div>
+    </div>
+
+    <div class="sign">
+        <div>
+            <div class="line">ลงชื่อผู้รับทราบ</div>
+            <div class="muted" style="text-align:center;">(ผู้ยืม/ผู้รับผิดชอบ)</div>
+        </div>
+        <div>
+            <div class="line">ลงชื่อผู้จัดทำเอกสาร</div>
+            <div class="muted" style="text-align:center;">(เจ้าหน้าที่)</div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn" onclick="window.print()">พิมพ์ / Save as PDF</button>
+        <button class="btn secondary" onclick="window.close()">ปิดหน้าต่าง</button>
+    </div>
+
+    <script>
+        // Try auto print (some browsers may block)
+        setTimeout(() => { try { window.print(); } catch(e) {} }, 400);
+    <\/script>
+</body>
+</html>
+                `;
+
+                const w = window.open('', '_blank');
+                if (!w) {
+                    alert('เบราว์เซอร์บล็อกการเปิดหน้าต่างใหม่ กรุณาอนุญาต pop-up แล้วลองอีกครั้ง');
+                    return;
+                }
+                w.document.open();
+                w.document.write(invoiceHtml);
+                w.document.close();
+                w.focus();
+            }
+
+            // Keep public API used by buttons
+            window.issueClaimInvoice = function(requestId, claimType = '') {
+                openClaimInvoiceModal(requestId, claimType);
+            };
+
+            async function submitStatusUpdate(requestId, status, reason = '', options = {}) {
+                try {
+                    const silent = !!(options && options.silent);
+                    const returnLocked = !!(options && options.returnLocked);
+                    const overrideReturnDate = options && typeof options.returnDate === 'string' ? options.returnDate : '';
+
+                    const request = getRequestById(requestId);
+                    const hasLabKit = requestHasLabKit(request);
+                    const inferredReturnLocked = hasLabKit || !!(request && (request.return_locked === 1 || request.return_locked === '1'));
+                    const effectiveReturnLocked = returnLocked || inferredReturnLocked;
+
+                    if (status === 'borrowing' && hasLabKit) {
+                        const items = Array.isArray(request && request.items) ? request.items : [];
+                        const hasFixed = items.some(it => !!(it && it.fixed_return_at));
+                        if (!hasFixed) {
+                            if (!silent) alert('คำขอนี้เป็น “ชุดอุปกรณ์แลป” แต่ยังไม่ได้ตั้งวัน-เวลาคืน (fixed_return_at) กรุณาตั้งค่าที่หน้าอุปกรณ์ก่อน');
+                            return null;
+                        }
+                    }
+
+                    const requestData = {
+                        request_id: requestId,
+                        status: status
+                    };
+                    
+                    if (reason) {
+                        requestData.reason = reason;
+                    }
+
+                    // ส่งวันที่กำหนดคืนเมื่อยืนยันการยืม
+                    if (status === 'borrowing') {
+                        if (!effectiveReturnLocked) {
+                            const borrowReturnDateInput = document.getElementById('borrowReturnDate');
+                            const returnDate = overrideReturnDate || (borrowReturnDateInput ? borrowReturnDateInput.value : '');
+                            if (!returnDate) {
+                                if (!silent) alert('กรุณาเลือกวันที่กำหนดคืนอุปกรณ์');
+                                return null;
+                            }
+                            requestData.return_date = returnDate;
+                        }
+                    }
+
+                    const response = await fetch('../backend/update_request_status.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(requestData)
+                    });
+
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        if (silent) return data;
+
+                        let message = 'อัปเดตสถานะสำเร็จ';
+                        
+                        // แสดงข้อมูลเครดิตถ้ามีการเปลี่ยนแปลง
+                        if (data.credit_change && data.credit_change !== 0) {
+                            const creditAction = data.credit_change > 0 ? 'คืนเครดิต' : 'หักเครดิต';
+                            message += `\n${creditAction}: ฿${Math.abs(data.credit_change).toFixed(2)}`;
+                            
+                            if (data.credit_message) {
+                                message += `\n${data.credit_message}`;
+                            }
+                            
+                            if (data.new_credit !== undefined) {
+                                message += `\nเครดิตคงเหลือ: ฿${data.new_credit.toFixed(2)}`;
+                            }
+                        }
+                        
+                        alert(message);
+                        loadBorrowRequests(); // รีโหลดรายการ
+                    } else {
+                        if (!silent) {
+                            alert('เกิดข้อผิดพลาด: ' + (data.message || 'ไม่สามารถอัปเดตสถานะได้'));
+                        }
+                        return data;
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    if (!(options && options.silent)) {
+                        alert('เกิดข้อผิดพลาดในการอัปเดตสถานะ');
+                    }
+                    return { success: false, message: 'เกิดข้อผิดพลาดในการอัปเดตสถานะ' };
+                }
+            }
+
+            function filterRequests() {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const assetKindFilter = (document.getElementById('assetKindFilter')?.value || '');
+                
+                filteredRequests = allRequests.filter(request => {
+                    // กรองตามประเภทคำขอ
+                    const matchType = request.status === currentRequestType;
+                    
+                    // กรองการค้นหา
+                    const matchSearch = !searchTerm || 
+                        (request.user_name && request.user_name.toLowerCase().includes(searchTerm)) ||
+                        (request.equipment_name && request.equipment_name.toLowerCase().includes(searchTerm)) ||
+                        (Array.isArray(request.items) && request.items.some(it => (it.name || '').toLowerCase().includes(searchTerm)));
+                    
+                    // ไม่แสดงเฉพาะคำขอที่ยกเลิก
+                    const notCancelled = request.status !== 'cancelled';
+
+                    // กรองเฉพาะ “ชุดอุปกรณ์แลป” (หรือไม่ใช่)
+                    let matchAssetKind = true;
+                    if (assetKindFilter === 'labkit') {
+                        matchAssetKind = requestHasLabKit(request);
+                    } else if (assetKindFilter === 'nonlab') {
+                        matchAssetKind = !requestHasLabKit(request);
+                    }
+                    
+                    return matchType && matchSearch && notCancelled && matchAssetKind;
+                });
+                
+                // รีเซ็ต pagination เมื่อมีการกรอง
+                currentPage = 1;
+                updatePagination();
+                displayCurrentPageRequests();
+                updateSearchInfo();
+                syncBulkUI();
+            }
+
+            // ฟังก์ชันล้างการค้นหา
+            function clearSearch() {
+                document.getElementById('searchInput').value = '';
+                filterRequests();
+                updateSearchInfo();
+            }
+
+            // ฟังก์ชันอัปเดตข้อมูลการค้นหา
+            function updateSearchInfo() {
+                const searchTerm = document.getElementById('searchInput').value.trim();
+                const infoElement = document.getElementById('searchResultInfo');
+                
+                if (searchTerm) {
+                    const resultCount = filteredRequests.length;
+                    infoElement.innerHTML = `<span class="text-primary">พบ ${resultCount} รายการจาก "${searchTerm}"</span>`;
+                } else {
+                    const statusText = {
+                        'pending': 'รอการอนุมัติ',
+                        'approved': 'อนุมัติแล้ว', 
+                        'borrowing': 'กำลังยืมอยู่',
+                        'overdue': 'เกินกำหนด',
+                        'rejected': 'ปฏิเสธแล้ว',
+                        'returned': 'คืนสำเร็จ'
+                    };
+                    infoElement.innerHTML = `ค้นหาในรายการ${statusText[currentRequestType]}`;
+                }
+            }
+
+            // ฟังก์ชันอัปเดตจำนวนใน tabs
+            function updateTabCounts() {
+                const pendingCount = allRequests.filter(r => r.status === 'pending').length;
+                const approvedCount = allRequests.filter(r => r.status === 'approved').length;
+                const borrowingCount = allRequests.filter(r => r.status === 'borrowing').length;
+                const overdueCount = allRequests.filter(r => r.status === 'overdue').length;
+                const rejectedCount = allRequests.filter(r => r.status === 'rejected').length;
+                const returnedCount = allRequests.filter(r => r.status === 'returned').length;
+                
+                document.getElementById('pendingTabCount').textContent = pendingCount;
+                document.getElementById('approvedTabCount').textContent = approvedCount;
+                document.getElementById('borrowingTabCount').textContent = borrowingCount;
+                document.getElementById('overdueTabCount').textContent = overdueCount;
+                document.getElementById('rejectedTabCount').textContent = rejectedCount;
+                document.getElementById('returnedTabCount').textContent = returnedCount;
+            }
+
+            // ฟังก์ชันสำหรับ pagination
+            function updatePagination() {
+                const totalItems = filteredRequests.length;
+                totalPages = Math.ceil(totalItems / itemsPerPage);
+                
+                // อัปเดตข้อมูล pagination info
+                document.getElementById('totalItems').textContent = totalItems;
+                document.getElementById('totalRequestsDisplay').textContent = totalItems;
+                
+                const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+                const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+                
+                document.getElementById('startItem').textContent = startItem;
+                document.getElementById('endItem').textContent = endItem;
+                
+                // แสดง/ซ่อน pagination controls
+                const paginationInfo = document.getElementById('paginationInfo');
+                const paginationNav = document.getElementById('paginationNav');
+                
+                if (totalItems > 0) {
+                    paginationInfo.style.display = 'flex';
+                    
+                    if (totalPages > 1) {
+                        paginationNav.style.display = 'flex';
+                        renderPaginationButtons();
+                    } else {
+                        paginationNav.style.display = 'none';
+                    }
+                } else {
+                    paginationInfo.style.display = 'none';
+                    paginationNav.style.display = 'none';
+                }
+            }
+
+            function renderPaginationButtons() {
+                const paginationList = document.getElementById('paginationList');
+                let paginationHTML = '';
+                
+                // ปุ่ม Previous
+                paginationHTML += `
+                    <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="event.preventDefault(); changePage(${currentPage - 1})" ${currentPage === 1 ? 'tabindex="-1"' : ''}>
+                            <i class="bi bi-chevron-left"></i> ก่อนหน้า
+                        </a>
+                    </li>
+                `;
+                
+                // คำนวณช่วงหน้าที่จะแสดง
+                let startPage = Math.max(1, currentPage - 2);
+                let endPage = Math.min(totalPages, currentPage + 2);
+                
+                // ปรับให้แสดงอย่างน้อย 5 หน้า (ถ้ามี)
+                if (endPage - startPage < 4) {
+                    if (startPage === 1) {
+                        endPage = Math.min(totalPages, startPage + 4);
+                    } else if (endPage === totalPages) {
+                        startPage = Math.max(1, endPage - 4);
+                    }
+                }
+                
+                // หน้าแรก
+                if (startPage > 1) {
+                    paginationHTML += `
+                        <li class="page-item">
+                            <a class="page-link" href="#" onclick="event.preventDefault(); changePage(1)">1</a>
+                        </li>
+                    `;
+                    if (startPage > 2) {
+                        paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                    }
+                }
+                
+                // หน้าปัจจุบันและใกล้เคียง
+                for (let i = startPage; i <= endPage; i++) {
+                    paginationHTML += `
+                        <li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="event.preventDefault(); changePage(${i})">${i}</a>
+                        </li>
+                    `;
+                }
+                
+                // หน้าสุดท้าย
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        paginationHTML += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                    }
+                    paginationHTML += `
+                        <li class="page-item">
+                            <a class="page-link" href="#" onclick="event.preventDefault(); changePage(${totalPages})">${totalPages}</a>
+                        </li>
+                    `;
+                }
+                
+                // ปุ่ม Next
+                paginationHTML += `
+                    <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="event.preventDefault(); changePage(${currentPage + 1})" ${currentPage === totalPages ? 'tabindex="-1"' : ''}>
+                            ถัดไป <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                `;
+                
+                paginationList.innerHTML = paginationHTML;
+            }
+
+            function changePage(page) {
+                if (page < 1 || page > totalPages || page === currentPage) return;
+                
+                currentPage = page;
+                updatePagination();
+                displayCurrentPageRequests();
+                
+                // เลื่อนขึ้นไปด้านบน
+                document.getElementById('requestsList').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }
+
+            function displayCurrentPageRequests() {
+                const startIndex = (currentPage - 1) * itemsPerPage;
+                const endIndex = startIndex + itemsPerPage;
+                const currentPageRequests = filteredRequests.slice(startIndex, endIndex);
+                
+                renderRequestsList(currentPageRequests);
+            }
+
+            // ฟังก์ชันเปลี่ยนจำนวนรายการต่อหน้า
+            window.changeItemsPerPage = function() {
+                itemsPerPage = parseInt(document.getElementById('itemsPerPage').value);
+                currentPage = 1;
+                updatePagination();
+                displayCurrentPageRequests();
+            };
+
+            // ทำให้ฟังก์ชันเป็น global
+            window.clearSearch = clearSearch;
+
+            function formatDate(dateString) {
+                if (!dateString) return 'ไม่ระบุ';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('th-TH');
+            }
+        }
+        
+        // เรียกใช้ตรวจสอบสิทธิ์ทันที
+        checkAdminAccess();
+    </script>
+</body>
+</html>

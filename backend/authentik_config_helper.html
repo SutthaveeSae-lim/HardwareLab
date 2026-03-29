@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentik SSO Configuration Helper</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background: #f8f9fa; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #333; }
+        input { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        input:focus { border-color: #667eea; outline: none; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        .btn { background: #667eea; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; }
+        .btn:hover { background: #5a67d8; }
+        .info { background: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2196f3; }
+        .warning { background: #fff3e0; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ff9800; }
+        .success { background: #e8f5e8; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4caf50; }
+        .code { background: #f5f5f5; padding: 15px; border-radius: 5px; font-family: monospace; margin: 10px 0; overflow-x: auto; }
+        .current-config { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Authentik SSO Configuration Helper</h1>
+        
+        <div class="info">
+            <strong>ข้อมูลปัจจุบัน:</strong><br>
+            Client ID: <code>JciA24JxY3HrUuQvCi5saIlsHhT7NQC8cYIgE7Ga</code><br>
+            Client Secret: <code>PVs4hIi... (ถูกตั้งค่าแล้ว)</code>
+        </div>
+
+        <form id="configForm">
+            <div class="form-group">
+                <label for="authentik_domain">Authentik Domain</label>
+                <input type="text" id="authentik_domain" name="authentik_domain" 
+                       placeholder="เช่น: auth.your-domain.com หรือ localhost:9000"
+                       required>
+                <small>กรอกโดเมนของ Authentik server (ไม่ต้องใส่ https://)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="application_slug">Application Slug</label>
+                <input type="text" id="application_slug" name="application_slug" 
+                       placeholder="เช่น: coe-equipment-system"
+                       required>
+                <small>ชื่อ application slug ใน Authentik (ดูได้จาก Applications > Your App > Slug)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="use_https">ใช้ HTTPS</label>
+                <select id="use_https" name="use_https">
+                    <option value="false">HTTP (Development)</option>
+                    <option value="true">HTTPS (Production)</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn" onclick="generateConfig()">
+                🚀 สร้าง Configuration
+            </button>
+        </form>
+
+        <div id="result" style="display: none;">
+            <div class="success">
+                <h3>✅ Configuration สำเร็จ!</h3>
+                <p>คัดลอกโค้ดด้านล่างไปแทนที่ใน <code>backend/sso_config.php</code></p>
+            </div>
+
+            <div class="code" id="generated_config"></div>
+
+            <div class="warning">
+                <h4>🔧 ขั้นตอนต่อไป:</h4>
+                <ol>
+                    <li>คัดลอก config ข้างต้นไปใส่ใน <code>backend/sso_config.php</code></li>
+                    <li>ตรวจสอบว่า Authentik application มี redirect URI: <code id="redirect_uri_display"></code></li>
+                    <li>รัน database update: <a href="../backend/update_database_for_sso.php" target="_blank">คลิกที่นี่</a></li>
+                    <li>ทดสอบ SSO login จากหน้า login</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="current-config">
+            <h3>📋 ข้อมูล Authentik ที่ต้องตรวจสอบ:</h3>
+            <ul>
+                <li><strong>Provider Type:</strong> OAuth2/OpenID Provider</li>
+                <li><strong>Client Type:</strong> Confidential</li>
+                <li><strong>Authorization Grant Type:</strong> Authorization Code</li>
+                <li><strong>Redirect URIs:</strong> http://localhost/ProjectNew/backend/sso_callback.php</li>
+                <li><strong>Scopes:</strong> openid profile email</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function generateConfig() {
+            const domain = document.getElementById('authentik_domain').value.trim();
+            const appSlug = document.getElementById('application_slug').value.trim();
+            const useHttps = document.getElementById('use_https').value === 'true';
+            
+            if (!domain || !appSlug) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+            
+            const protocol = useHttps ? 'https' : 'http';
+            const baseUrl = `${protocol}://${domain}`;
+            
+            const config = `// Authentik SSO Configuration
+$sso_config = [
+    // Client Credentials
+    'client_id' => 'JciA24JxY3HrUuQvCi5saIlsHhT7NQC8cYIgE7Ga',
+    'client_secret' => 'PVs4hIiP2MOTs7OnCjgeoIihiSV5uMZGsdLJd9fGUD3TK5m07fZIRI4UdXQzMcosTfDiJI7S3RE4WbPLYMOd1TiPvGaKH11Y2gx4xvEBhy7HvlQxSkOc0BRG5Flhq0dM',
+    
+    // Authentik SSO Endpoints
+    'authorize_url' => '${baseUrl}/application/o/authorize/',
+    'token_url' => '${baseUrl}/application/o/token/',
+    'user_info_url' => '${baseUrl}/application/o/userinfo/',
+    
+    // Application Settings
+    'redirect_uri' => 'http://localhost/ProjectNew/backend/sso_callback.php',
+    'scope' => 'openid profile email',
+    
+    // Security Settings
+    'state_length' => 32,
+    'nonce_length' => 32,
+    
+    // Session Settings
+    'session_lifetime' => 3600, // 1 hour
+    'remember_me_lifetime' => 604800, // 7 days
+];`;
+            
+            document.getElementById('generated_config').textContent = config;
+            document.getElementById('redirect_uri_display').textContent = 'http://localhost/ProjectNew/backend/sso_callback.php';
+            document.getElementById('result').style.display = 'block';
+            
+            // Scroll to result
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Auto-fill common values
+        document.addEventListener('DOMContentLoaded', function() {
+            // ถ้าเป็น localhost ให้เซ็ต default
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                document.getElementById('authentik_domain').value = 'localhost:9000';
+                document.getElementById('application_slug').value = 'coe-equipment';
+            }
+        });
+    </script>
+</body>
+</html>

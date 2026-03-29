@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSO Test Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; }
+        .test-btn { display: block; width: 100%; padding: 15px; margin: 10px 0; background: #4CAF50; color: white; text-decoration: none; text-align: center; border-radius: 5px; font-size: 16px; }
+        .test-btn:hover { background: #45a049; }
+        .info { background: #e7f4fd; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .result { background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 15px 0; min-height: 100px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 SSO Test Page</h1>
+        
+        <div class="info">
+            <strong>📋 ขั้นตอนการทดสอบ:</strong><br>
+            1. คลิก "ทดสอบ Mock SSO Server"<br>
+            2. เลือกผู้ใช้ทดสอบ<br>
+            3. ดูผลลัพธ์การ login<br>
+        </div>
+
+        <a href="../backend/mock_sso_server.php?action=authorize&client_id=JciA24JxY3HrUuQvCi5saIlsHhT7NQC8cYIgE7Ga&redirect_uri=http://localhost/ProjectNew/backend/sso_callback.php&state=test123&scope=openid+profile+email" 
+           class="test-btn">🚀 ทดสอบ Mock SSO Server</a>
+
+        <a href="../backend/sso_login.php?action=test_config" 
+           class="test-btn" onclick="testConfig(event)">⚙️ ทดสอบ SSO Configuration</a>
+
+        <a href="../backend/sso_login.php?action=login" 
+           class="test-btn">🔐 ทดสอบ SSO Login Flow</a>
+
+    <a href="/frontend/login.html" 
+           class="test-btn">📱 ไปหน้า Login หลัก</a>
+
+        <div id="result" class="result">
+            <strong>📊 ผลลัพธ์จะแสดงที่นี่...</strong>
+        </div>
+
+        <div class="info">
+            <strong>👥 ผู้ใช้ทดสอบ:</strong><br>
+            • <strong>ทดสอบ นักศึกษา</strong> - test.student (รหัส: 6210001234)<br>
+            • <strong>ดร.ทดสอบ อาจารย์</strong> - test.teacher (รหัส: 1234567890)<br>
+            • <strong>ทดสอบ เจ้าหน้าที่</strong> - test.staff (รหัส: 0987654321)<br>
+        </div>
+    </div>
+
+    <script>
+        function testConfig(event) {
+            event.preventDefault();
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<strong>🔄 กำลังทดสอบ configuration...</strong>';
+            
+            fetch('../backend/sso_login.php?action=test_config')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>✅ Configuration ถูกต้อง!</strong><br>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <strong>❌ Configuration ผิดพลาด!</strong><br>
+                        <strong>Error:</strong> ${data.message}<br>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            })
+            .catch(error => {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <strong>❌ เกิดข้อผิดพลาด!</strong><br>
+                    <strong>Error:</strong> ${error.message}
+                `;
+            });
+        }
+
+        // แสดงข้อความต้อนรับ
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎯 SSO Test Page โหลดเสร็จแล้ว!');
+        });
+    </script>
+</body>
+</html>

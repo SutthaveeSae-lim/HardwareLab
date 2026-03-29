@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการอุปกรณ์ - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            --info-gradient: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            --shadow-soft: 0 10px 40px rgba(0,0,0,0.1);
+            --shadow-hover: 0 20px 60px rgba(0,0,0,0.15);
+            --shadow-card: 0 8px 32px rgba(0,0,0,0.12);
+            --border-radius-lg: 20px;
+            --border-radius-md: 15px;
+            --border-radius-sm: 10px;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            --glassmorphism: rgba(255, 255, 255, 0.25);
+            --glassmorphism-border: rgba(255, 255, 255, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Kanit', sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* สร้าง pattern decoration */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .main-container {
+            padding: 2rem 0;
+            min-height: 100vh;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 15px;
+            padding: 12px 20px;
+            font-weight: 500;
+            color: #667eea;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+            color: #764ba2;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        .form-card {
+            background: var(--glassmorphism);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: var(--border-radius-lg);
+            padding: 3rem;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 3rem;
+            border: 1px solid var(--glassmorphism-border);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-gradient);
+            transition: var(--transition-smooth);
+        }
+
+        .form-card:hover::before {
+            left: 0;
+        }
+
+        .form-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .image-upload-area {
+            width: 220px;
+            height: 220px;
+            border: 3px dashed rgba(102, 126, 234, 0.3);
+            border-radius: var(--border-radius-lg);
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            background: rgba(248, 249, 250, 0.8);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .image-upload-area::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: var(--transition-smooth);
+            z-index: 1;
+        }
+
+        .image-upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            transform: scale(1.02);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.15);
+        }
+
+        .image-upload-area:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .image-upload-area.has-image {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.05);
+            transform: scale(1.01);
+        }
+
+        .image-upload-area.has-image:hover {
+            transform: scale(1.03);
+            box-shadow: 0 20px 40px rgba(40, 167, 69, 0.2);
+        }
+
+        .upload-placeholder {
+            text-align: center;
+            color: #6c757d;
+            font-weight: 500;
+            position: relative;
+            z-index: 2;
+            transition: var(--transition-smooth);
+        }
+
+        .upload-placeholder i {
+            font-size: 2.5rem;
+            margin-bottom: 0.8rem;
+            display: block;
+            color: #667eea;
+            transition: var(--transition-bounce);
+        }
+
+        .image-upload-area:hover .upload-placeholder i {
+            transform: scale(1.1) rotate(5deg);
+            color: #5a67d8;
+        }
+
+        .upload-placeholder .upload-text {
+            font-weight: 500;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+            color: #495057;
+        }
+
+        .upload-placeholder .upload-hint {
+            font-size: 0.85rem;
+            color: #6c757d;
+            font-weight: 400;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border-radius: var(--border-radius-md);
+            border: 2px solid rgba(233, 236, 239, 0.8);
+            padding: 15px 20px;
+            font-size: 1rem;
+            font-weight: 400;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-1px);
+        }
+
+        .form-control:hover:not(:focus) {
+            border-color: rgba(102, 126, 234, 0.5);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        /* Form Input Icons */
+        .form-group {
+            position: relative;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-label i {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .form-control select {
+            cursor: pointer;
+        }
+
+        .form-control option {
+            padding: 10px;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: var(--border-radius-md);
+            padding: 18px 45px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition-bounce);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition-smooth);
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .equipment-table-card {
+            background: var(--glassmorphism);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: var(--border-radius-lg);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--glassmorphism-border);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .equipment-table-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+
+        .equipment-table-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .table-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #495057;
+        }
+
+        .table-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .modern-table {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .modern-table thead {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .modern-table th {
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+            padding: 1rem;
+            border: none;
+        }
+
+        /* Search Box Styles */
+        .search-container {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--border-radius-md);
+            padding: 25px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--info-gradient);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            padding-left: 45px;
+            border-radius: 25px;
+            border: 2px solid #e3f2fd;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            height: 45px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #2196f3;
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.3);
+            background: white;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 18px;
+            z-index: 10;
+        }
+
+        .search-results-info {
+            font-style: italic;
+        }
+
+        #typeFilter {
+            border-radius: 10px;
+            border: 2px solid #e3f2fd;
+            background: rgba(255, 255, 255, 0.9);
+            /* Avoid clipping Thai diacritics (e.g., "ุ") in some browsers */
+            height: auto;
+            min-height: 45px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            line-height: 1.35;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        #typeFilter:focus {
+            border-color: #2196f3;
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.3);
+            background: white;
+        }
+
+        #clearSearch {
+            height: auto;
+            min-height: 45px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            line-height: 1.35;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        #clearSearch:hover {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        /* Highlight search results */
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        /* Price badge styling */
+        .badge.bg-success {
+            background: linear-gradient(45deg, #28a745, #20c997) !important;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .modern-table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .modern-table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .equipment-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-action {
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: none;
+            transition: all 0.3s ease;
+            margin: 2px;
+        }
+
+        .btn-edit {
+            background: var(--info-gradient);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-edit::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: var(--transition-smooth);
+        }
+
+        .btn-edit:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(116, 185, 255, 0.4);
+            color: white;
+        }
+
+        .btn-delete {
+            background: var(--danger-gradient);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-delete::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: var(--transition-smooth);
+        }
+
+        .btn-delete:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+            color: white;
+        }
+
+        .readonly-field {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            cursor: not-allowed;
+        }
+
+        .alert-modern {
+            border-radius: 15px;
+            border: none;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Loading States */
+        .form-loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .form-loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin-loader 1s linear infinite;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+        }
+
+        @keyframes spin-loader {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Micro Interactions */
+        .form-control:focus + .form-label i {
+            transform: scale(1.2);
+            color: #5a67d8;
+        }
+
+        .btn-action:active {
+            transform: translateY(0px) scale(0.95);
+        }
+
+        /* Toast Notifications */
+        .alert-modern {
+            border-radius: var(--border-radius-md);
+            border: none;
+            font-weight: 400;
+            margin-top: 1rem;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: currentColor;
+        }
+
+        /* Enhanced Table Styles */
+        .modern-table tbody tr {
+            transition: var(--transition-smooth);
+        }
+
+        .modern-table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.08);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .equipment-image {
+            transition: var(--transition-smooth);
+        }
+
+        .equipment-image:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Badge Enhancements */
+        .badge {
+            font-weight: 500;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.8rem;
+            letter-spacing: 0.2px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .form-card, .equipment-table-card {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .search-container .row {
+                gap: 1rem;
+            }
+            
+            .search-container .col-md-3,
+            .search-container .col-md-6 {
+                margin-bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .form-card, .equipment-table-card {
+                margin: 1rem 0.5rem;
+                padding: 1.5rem;
+            }
+            
+            .back-button {
+                top: 10px;
+                left: 10px;
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+
+            .image-upload-area {
+                width: 180px;
+                height: 180px;
+            }
+
+            .btn-primary {
+                padding: 15px 30px;
+                font-size: 1rem;
+            }
+
+            .modern-table {
+                font-size: 0.9rem;
+            }
+
+            .btn-action {
+                padding: 6px 12px;
+                margin: 1px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-container {
+                padding: 1rem 0;
+            }
+
+            .page-header {
+                margin-bottom: 2rem;
+            }
+
+            .page-title {
+                font-size: 1.75rem;
+            }
+
+            .form-card, .equipment-table-card {
+                margin: 0.5rem;
+                padding: 1.25rem;
+            }
+
+            .search-container {
+                padding: 20px 15px;
+            }
+
+            .image-upload-area {
+                width: 150px;
+                height: 150px;
+            }
+
+            .upload-placeholder i {
+                font-size: 2rem;
+            }
+
+            .btn-primary {
+                width: 100%;
+                padding: 15px;
+            }
+
+            /* Mobile: prevent iOS zoom on focus + improve tap targets */
+            .form-control,
+            .search-input,
+            #typeFilter {
+                font-size: 16px;
+            }
+
+            /* Mobile: asset-kind segmented buttons wrap nicely */
+            #assetKindFilterGroup {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            #assetKindFilterGroup .asset-kind-btn {
+                border-radius: 12px !important;
+                padding: 12px 10px;
+                font-weight: 600;
+            }
+
+            /* Mobile: make filter/reset controls consistent height */
+            #clearSearch {
+                width: 100%;
+                min-height: 48px;
+            }
+            .search-input {
+                height: 48px;
+            }
+            #typeFilter {
+                min-height: 48px;
+            }
+
+            /* Mobile: convert equipment table to card-style list */
+            .table-responsive {
+                overflow-x: visible;
+            }
+            .modern-table thead {
+                display: none;
+            }
+            .modern-table,
+            .modern-table tbody,
+            .modern-table tr,
+            .modern-table td {
+                display: block;
+                width: 100%;
+            }
+            .modern-table tr {
+                background: rgba(255, 255, 255, 0.9);
+                border-radius: 16px;
+                padding: 10px 12px;
+                margin-bottom: 12px;
+                box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+                transform: none !important;
+            }
+            .modern-table td {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 10px 6px;
+                border-bottom: 1px solid rgba(0,0,0,0.06);
+            }
+            .modern-table td:last-child {
+                border-bottom: none;
+            }
+            .modern-table td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #495057;
+                flex: 0 0 38%;
+                text-align: left;
+            }
+            .modern-table td > * {
+                flex: 1 1 auto;
+                text-align: right;
+            }
+            .modern-table td[data-label="ชื่ออุปกรณ์"] > * {
+                text-align: left;
+            }
+            .modern-table td[data-label="รูปภาพ"] {
+                align-items: center;
+            }
+            .modern-table td[data-label="รูปภาพ"] > * {
+                text-align: right;
+            }
+            .equipment-image {
+                width: 64px;
+                height: 64px;
+            }
+
+            .action-buttons {
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+            .btn-action {
+                min-width: 44px;
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .btn-action i {
+                font-size: 1.1rem;
+            }
+
+            /* Mobile: pagination easier to tap */
+            .pagination {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .pagination .page-link {
+                padding: 0.5rem 0.75rem;
+                border-radius: 12px;
+            }
+        }
+
+        /* Dark mode support (ถ้าต้องการ) */
+        @media (prefers-color-scheme: dark) {
+            .form-control {
+                background: rgba(255, 255, 255, 0.1);
+                color: #ffffff;
+                border-color: rgba(255, 255, 255, 0.2);
+            }
+
+            .form-control:focus {
+                background: rgba(255, 255, 255, 0.15);
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // ตรวจสอบสิทธิ์ admin ก่อนแสดงหน้า
+        async function checkAdminAccess() {
+            try {
+                const res = await fetch('../backend/check_admin.php', { method: 'GET' });
+                if (!res.ok) {
+                    window.location.href = 'access_denied.html';
+                    return;
+                }
+
+                const data = await res.json();
+                if (!data || !data.success || !data.logged_in) {
+                    window.location.href = '/frontend/login.html';
+                    return;
+                }
+
+                if (!data.is_admin) {
+                    window.location.href = 'access_denied.html';
+                    return;
+                }
+            } catch (error) {
+                window.location.href = 'access_denied.html';
+                return;
+            }
+        }
+        
+        // เรียกใช้ตรวจสอบสิทธิ์ทันที
+        checkAdminAccess();
+    </script>
+
+    <!-- ปุ่มย้อนกลับ -->
+    <button class="back-button" onclick="window.location.href='admin.html'">
+        <i class="bi bi-arrow-left"></i> กลับไป Admin Panel
+    </button>
+
+    <div class="main-container">
+        <div class="container">
+            <!-- Header -->
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-tools"></i> จัดการอุปกรณ์
+                </h1>
+                <p class="page-subtitle">เพิ่ม แก้ไข และจัดการอุปกรณ์ในระบบ</p>
+            </div>
+
+            <!-- Form Card -->
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="form-card">
+                        <h3 class="text-center mb-4" id="formTitle">
+                            <i class="bi bi-plus-circle text-primary"></i> เพิ่มอุปกรณ์ใหม่
+                        </h3>
+                        
+                        <!-- Cancel Edit Button (แสดงเฉพาะเมื่อแก้ไข) -->
+                        <div class="text-center mb-3 d-none" id="cancelEditContainer">
+                            <button type="button" class="btn btn-outline-secondary" id="cancelEditBtn">
+                                <i class="bi bi-x-circle"></i> ยกเลิกการแก้ไข
+                            </button>
+                        </div>
+                        
+                        <form id="equipmentForm" enctype="multipart/form-data">
+                            <!-- Hidden field for equipment ID (used for editing) -->
+                            <input type="hidden" id="equipment_id" name="equipment_id" value="">
+                            
+                            <!-- Image Upload -->
+                            <div class="image-upload-area" id="imageUploadArea" onclick="document.getElementById('equipment_image').click()">
+                                <div class="upload-placeholder" id="uploadPlaceholder">
+                                    <i class="bi bi-cloud-upload-fill"></i>
+                                    <div class="upload-text">คลิกเพื่อเลือกรูปภาพ</div>
+                                    <div class="upload-hint">รองรับไฟล์ JPG, PNG (ขนาดไม่เกิน 5MB)</div>
+                                </div>
+                                <img class="preview-image" id="previewImage" alt="รูปภาพอุปกรณ์">
+                            </div>
+                            
+                            <input type="file" id="equipment_image" name="equipment_image" accept="image/*" style="display: none;" required>
+
+                            <!-- Form Fields -->
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-tag"></i> ชื่ออุปกรณ์
+                                        </label>
+                                        <input type="text" class="form-control" id="equipment_name" name="equipment_name" required placeholder="กรุณาใส่ชื่ออุปกรณ์">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-translate"></i> ชื่ออุปกรณ์ (English)
+                                        </label>
+                                        <input type="text" class="form-control" id="equipment_name_en" name="equipment_name_en" placeholder="Optional: English name for searching">
+                                        <small class="form-text text-muted">ไม่บังคับ (ใช้สำหรับค้นหาเป็นภาษาอังกฤษ)</small>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-box"></i> ประเภทอุปกรณ์
+                                        </label>
+                                        <select class="form-control" id="equipment_type" name="equipment_type" required>
+                                            <option value="">-- เลือกประเภทอุปกรณ์ --</option>
+                                            <option value="A/D,/D/A">A/D,/D/A</option>
+                                            <option value="ACCESSORIES">ACCESSORIES</option>
+                                            <option value="BOARD">BOARD</option>
+                                            <option value="BOARD DIGITAL">BOARD DIGITAL</option>
+                                            <option value="หนังสือ,คู่มือ">หนังสือ,คู่มือ</option>
+                                            <option value="CAPACITOR">CAPACITOR</option>
+                                            <option value="CONNECTOR">CONNECTOR</option>
+                                            <option value="DIODE">DIODE</option>
+                                            <option value="DIP JUMPER">DIP JUMPER</option>
+                                            <option value="อุปกรณ์ช่าง">อุปกรณ์ช่าง</option>
+                                            <option value="เอกสาร,หนังสือ,คู่มือ,CD">เอกสาร,หนังสือ,คู่มือ,CD</option>
+                                            <option value="FUNCTION GENNERATOR">FUNCTION GENNERATOR</option>
+                                            <option value="FUSE">FUSE</option>
+                                            <option value="IC CMOS">IC CMOS</option>
+                                            <option value="IC MICROCONTROLLER">IC MICROCONTROLLER</option>
+                                            <option value="RAM, ROM">RAM, ROM</option>
+                                            <option value="Digital Experiment Board">Digital Experiment Board</option>
+                                            <option value="PC Computer">PC Computer</option>
+                                            <option value="Function Generator">Function Generator</option>
+                                            <option value="Digital Multimeter">Digital Multimeter</option>
+                                            <option value="__custom__">อื่นๆ / เพิ่มประเภทใหม่...</option>
+                                        </select>
+
+                                        <div class="d-flex gap-2 mt-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm" id="manageTypesBtn">
+                                                <i class="bi bi-tags"></i> จัดการประเภท
+                                            </button>
+                                        </div>
+
+                                        <div id="customTypeWrapper" class="mt-2" style="display:none;">
+                                            <input type="text" class="form-control" id="custom_equipment_type" placeholder="พิมพ์ประเภทอุปกรณ์ใหม่">
+                                            <small class="form-text text-muted">ระบบจะบันทึกประเภทนี้และใช้เป็นตัวเลือกครั้งถัดไป</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-collection"></i> จำนวนทั้งหมด
+                                        </label>
+                                        <input type="number" class="form-control" id="total_amount" name="total_amount" required min="0" onchange="calculateRemaining()">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-arrow-right-circle"></i> ถูกยืมแล้ว
+                                        </label>
+                                        <input type="number" class="form-control" id="borrowed_amount" name="borrowed_amount" required min="0" value="0" onchange="calculateRemaining()">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-check-circle"></i> คงเหลือ
+                                        </label>
+                                        <input type="number" class="form-control readonly-field" id="remaining_amount" name="remaining_amount" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-clipboard-check"></i> หมวดบัญชี
+                                        </label>
+                                        <select class="form-control" id="equipment_asset_kind" name="equipment_asset_kind" required>
+                                            <option value="วัสดุ">วัสดุ</option>
+                                            <option value="ครุภัณฑ์">ครุภัณฑ์</option>
+                                            <option value="ชุดอุปกรณ์แลป">ชุดอุปกรณ์แลป</option>
+                                        </select>
+                                        <small class="form-text text-muted">เลือกเพื่อใช้แยกครุภัณฑ์/วัสดุสำหรับงานเอกสาร/รายงาน</small>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-currency-dollar text-success"></i> ราคาต่อหน่วย (บาท)
+                                        </label>
+                                        <input type="number" class="form-control" id="equipment_price" name="equipment_price" min="0" step="0.01" placeholder="0.00">
+                                        <small class="form-text text-muted">ระบุราคาต่อหน่วยของอุปกรณ์ (ไม่บังคับ)</small>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <!-- Spacer for alignment -->
+                                </div>
+                            </div>
+
+                            <!-- Fixed return date/time (only for lab kit category) -->
+                            <div class="row g-3" id="fixedReturnRow" style="display:none;">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-calendar-event"></i> วัน-เวลาคืน (ล็อค)
+                                        </label>
+                                        <input type="datetime-local" class="form-control" id="fixed_return_at" name="fixed_return_at" placeholder="เลือกวัน-เวลา">
+                                        <small class="form-text text-muted">ใช้เฉพาะหมวด “ชุดอุปกรณ์แลป” — ผู้ใช้จะไม่สามารถกำหนดวันคืนเอง และต้องคืนตามวัน-เวลานี้</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">
+                                    <span class="btn-text">
+                                        <i class="bi bi-save"></i> บันทึกข้อมูล
+                                    </span>
+                                    <span class="loading-spinner d-none"></span>
+                                </button>
+                            </div>
+                            
+                            <div id="equipmentAlert" class="alert-modern d-none"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equipment Table -->
+            <div class="equipment-table-card">
+                <div class="table-header">
+                    <h3 class="table-title">
+                        <i class="bi bi-list-ul text-primary"></i> รายการอุปกรณ์ทั้งหมด
+                    </h3>
+                    <p class="text-muted">จัดการและดูรายการอุปกรณ์ที่มีในระบบ</p>
+                </div>
+
+                <!-- Search Box -->
+                <div class="search-container">
+                    <div class="row align-items-end g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-search"></i> ค้นหาอุปกรณ์
+                            </label>
+                            <div class="search-box">
+                                <i class="bi bi-search search-icon"></i>
+                                <input type="text" id="searchInput" class="form-control search-input" placeholder="ค้นหาชื่อ, ประเภท, ราคา, หรือ ID...">
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label">
+                                <i class="bi bi-funnel"></i> กรองตามประเภท
+                            </label>
+                            <select id="typeFilter" class="form-control">
+                                <option value="">ทุกประเภท</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label">
+                                <i class="bi bi-arrow-clockwise"></i> รีเซ็ต
+                            </label>
+                            <button id="clearSearch" class="btn btn-outline-light w-100" style="border-radius: 10px; font-weight: 600;">
+                                <i class="bi bi-x-circle"></i> ล้างการค้นหา
+                            </button>
+                        </div>
+                    </div>
+                    <div class="search-results-info mt-2">
+                        <small id="searchInfo" class="text-muted"></small>
+                    </div>
+
+                    <!-- Asset kind filter (segmented) -->
+                    <div class="mt-3">
+                        <label class="form-label mb-2">
+                            <i class="bi bi-layers"></i> แยกตามหมวด
+                        </label>
+                        <div class="btn-group w-100" role="group" aria-label="กรองตามหมวด" id="assetKindFilterGroup">
+                            <button type="button" class="btn btn-outline-light asset-kind-btn active" data-role="asset-kind-filter" data-kind="">ทั้งหมด</button>
+                            <button type="button" class="btn btn-outline-light asset-kind-btn" data-role="asset-kind-filter" data-kind="ครุภัณฑ์">ครุภัณฑ์</button>
+                            <button type="button" class="btn btn-outline-light asset-kind-btn" data-role="asset-kind-filter" data-kind="วัสดุ">วัสดุ</button>
+                            <button type="button" class="btn btn-outline-light asset-kind-btn" data-role="asset-kind-filter" data-kind="ชุดอุปกรณ์แลป">ชุดอุปกรณ์แลป</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table modern-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>รูปภาพ</th>
+                                <th>ชื่ออุปกรณ์</th>
+                                <th>ประเภท</th>
+                                <th>หมวด</th>
+                                <th>ราคา/หน่วย</th>
+                                <th>ทั้งหมด</th>
+                                <th>ยืมแล้ว</th>
+                                <th>คงเหลือ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="equipmentData">
+                            <tr>
+                                <td colspan="10" class="text-center">
+                                    <div class="loading-spinner"></div> กำลังโหลดข้อมูล...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination (10 per page) -->
+                <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                    <div id="paginationSummary" class="text-muted small"></div>
+                    <nav aria-label="หน้ารายการอุปกรณ์">
+                        <ul class="pagination pagination-sm mb-0" id="equipmentPagination"></ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Manage Types Modal -->
+    <div class="modal fade" id="manageTypesModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff;">
+                    <h5 class="modal-title"><i class="bi bi-tags"></i> จัดการประเภทอุปกรณ์</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info" style="border-radius: 12px;">
+                        การ “ลบประเภท” จะทำโดยการย้ายรายการทั้งหมดไปยังประเภทใหม่ (รวม/เปลี่ยนชื่อ) แล้วประเภทเดิมจะหายไปเอง
+                    </div>
+
+                    <div class="card mb-3" style="border-radius:12px;">
+                        <div class="card-body">
+                            <div class="d-flex gap-2 flex-wrap align-items-center">
+                                <div style="flex:1; min-width: 240px;">
+                                    <label class="form-label mb-1"><i class="bi bi-plus-circle"></i> เพิ่มประเภทใหม่</label>
+                                    <input type="text" class="form-control" id="newTypeName" placeholder="พิมพ์ชื่อประเภทใหม่">
+                                </div>
+                                <div class="pt-4">
+                                    <button type="button" class="btn btn-primary" id="addTypeBtn">
+                                        <i class="bi bi-plus"></i> เพิ่ม
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted">เพิ่มเพื่อให้โผล่ใน dropdown โดยไม่ต้องสร้างอุปกรณ์ก่อน</small>
+                        </div>
+                    </div>
+
+                    <div id="typesTableContainer"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ปิด</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toDatetimeLocalValue(mysqlDateTime) {
+            if (!mysqlDateTime) return '';
+            const s = String(mysqlDateTime).trim();
+            // Supports: 'YYYY-MM-DD HH:MM:SS' or 'YYYY-MM-DDTHH:MM'
+            if (s.includes('T')) {
+                return s.slice(0, 16);
+            }
+            if (s.includes(' ')) {
+                return s.replace(' ', 'T').slice(0, 16);
+            }
+            return s;
+        }
+
+        function toggleFixedReturnUI() {
+            const kindEl = document.getElementById('equipment_asset_kind');
+            const row = document.getElementById('fixedReturnRow');
+            const input = document.getElementById('fixed_return_at');
+            if (!kindEl || !row || !input) return;
+
+            const isLabKit = (kindEl.value === 'ชุดอุปกรณ์แลป');
+            row.style.display = isLabKit ? '' : 'none';
+            input.required = isLabKit;
+            if (!isLabKit) {
+                input.value = '';
+            }
+        }
+
+        function stripHtmlToText(input) {
+            const s = String(input || '');
+            return s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        async function parseJsonResponse(response) {
+            const contentType = (response.headers.get('content-type') || '').toLowerCase();
+            const rawText = await response.text();
+
+            if (!response.ok) {
+                const details = stripHtmlToText(rawText);
+                const suffix = details ? `: ${details}` : '';
+                throw new Error(`HTTP ${response.status}${suffix}`);
+            }
+
+            if (contentType.includes('application/json')) {
+                try {
+                    return JSON.parse(rawText || '{}');
+                } catch (e) {
+                    const details = stripHtmlToText(rawText);
+                    throw new Error(details || 'Invalid JSON response');
+                }
+            }
+
+            // Sometimes PHP returns HTML (fatal error) or plain text.
+            try {
+                return JSON.parse(rawText);
+            } catch (e) {
+                const details = stripHtmlToText(rawText);
+                throw new Error(details || 'Server returned non-JSON response');
+            }
+        }
+
+        // Image Upload Preview
+        document.getElementById('equipment_image').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const uploadArea = document.getElementById('imageUploadArea');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            const preview = document.getElementById('previewImage');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    uploadArea.classList.add('has-image');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Calculate Remaining Amount
+        function calculateRemaining() {
+            const total = parseInt(document.getElementById('total_amount').value) || 0;
+            const borrowed = parseInt(document.getElementById('borrowed_amount').value) || 0;
+            const remaining = total - borrowed;
+            
+            document.getElementById('remaining_amount').value = Math.max(0, remaining);
+
+            if (borrowed > total) {
+                showAlert('จำนวนที่ถูกยืมต้องไม่เกินจำนวนทั้งหมด', 'warning');
+                document.getElementById('borrowed_amount').value = total;
+                calculateRemaining();
+            }
+        }
+
+        // Show Alert Function
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.getElementById('equipmentAlert');
+            alertDiv.className = `alert alert-${type} alert-modern`;
+            alertDiv.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+            alertDiv.classList.remove('d-none');
+            
+            setTimeout(() => {
+                alertDiv.classList.add('d-none');
+            }, 5000);
+        }
+
+        // Form Submission
+        document.getElementById('equipmentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (window.location.protocol === 'file:') {
+                showAlert('หน้านี้ถูกเปิดแบบไฟล์ (file://) ทำให้เรียก PHP backend ไม่ได้ กรุณาเปิดผ่านเว็บเซิร์ฟเวอร์ (เช่น http://localhost/...)', 'danger');
+                return;
+            }
+            
+            // Validate equipment type selection
+            const equipmentTypeSelect = document.getElementById('equipment_type');
+            const customTypeInput = document.getElementById('custom_equipment_type');
+            let equipmentType = equipmentTypeSelect.value;
+            if (!equipmentType) {
+                showAlert('กรุณาเลือกประเภทอุปกรณ์', 'warning');
+                return;
+            }
+            if (equipmentType === '__custom__') {
+                equipmentType = (customTypeInput.value || '').trim();
+                if (!equipmentType) {
+                    showAlert('กรุณาพิมพ์ประเภทอุปกรณ์ใหม่', 'warning');
+                    customTypeInput.focus();
+                    return;
+                }
+            }
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const spinner = submitBtn.querySelector('.loading-spinner');
+            
+            // Show loading state
+            btnText.classList.add('d-none');
+            spinner.classList.remove('d-none');
+            submitBtn.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                const equipmentId = document.getElementById('equipment_id').value;
+                const isEditing = equipmentId && equipmentId !== '';
+                
+                // เพิ่มรูปภาพเฉพาะเมื่อมีการเลือกไฟล์ใหม่
+                const imageFile = document.getElementById('equipment_image').files[0];
+                if (imageFile) {
+                    formData.append('equipment_image', imageFile);
+                }
+                
+                formData.append('equipment_name', document.getElementById('equipment_name').value);
+                formData.append('equipment_name_en', document.getElementById('equipment_name_en').value || '');
+                formData.append('equipment_type', equipmentType);
+                const assetKind = document.getElementById('equipment_asset_kind').value || 'วัสดุ';
+                formData.append('equipment_asset_kind', assetKind);
+                if (assetKind === 'ชุดอุปกรณ์แลป') {
+                    const fixedReturnAt = (document.getElementById('fixed_return_at').value || '').trim();
+                    if (!fixedReturnAt) {
+                        showAlert('กรุณาระบุวัน-เวลาคืน (ล็อค) สำหรับ “ชุดอุปกรณ์แลป”', 'warning');
+                        document.getElementById('fixed_return_at').focus();
+                        return;
+                    }
+                    formData.append('fixed_return_at', fixedReturnAt);
+                } else {
+                    formData.append('fixed_return_at', '');
+                }
+                formData.append('total_amount', document.getElementById('total_amount').value);
+                formData.append('equipment_price', document.getElementById('equipment_price').value || '0');
+                formData.append('borrowed_amount', document.getElementById('borrowed_amount').value);
+                formData.append('remaining_amount', document.getElementById('remaining_amount').value);
+                
+                if (isEditing) {
+                    formData.append('equipment_id', equipmentId);
+                    formData.append('update_equipment', '1');
+                } else {
+                    formData.append('add_equipment', '1');
+                }
+
+                const response = await fetch('../backend/create_new.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await parseJsonResponse(response);
+                
+                if (data.success) {
+                    const message = isEditing ? 'อัปเดตข้อมูลอุปกรณ์สำเร็จ!' : 'เพิ่มข้อมูลอุปกรณ์สำเร็จ!';
+                    showAlert(message, 'success');
+                    
+                    // รีเซ็ตฟอร์ม
+                    this.reset();
+                    document.getElementById('equipment_id').value = '';
+                    document.getElementById('previewImage').style.display = 'none';
+                    document.getElementById('uploadPlaceholder').style.display = 'block';
+                    document.getElementById('imageUploadArea').classList.remove('has-image');
+                    document.getElementById('equipment_type').selectedIndex = 0;
+                    document.getElementById('custom_equipment_type').value = '';
+                    document.getElementById('customTypeWrapper').style.display = 'none';
+                    document.getElementById('fixed_return_at').value = '';
+                    toggleFixedReturnUI();
+                    
+                    // เปลี่ยนข้อความปุ่มกลับเป็น "เพิ่มอุปกรณ์"
+                    btnText.textContent = 'เพิ่มอุปกรณ์';
+                    
+                    loadEquipment();
+                    // refresh type list so new types appear
+                    loadTypeOptions();
+                } else {
+                    showAlert(data.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'danger');
+                }
+            } catch (error) {
+                const msg = stripHtmlToText(error?.message || '') || 'เกิดข้อผิดพลาดในการเชื่อมต่อกับเซิร์ฟเวอร์';
+                showAlert(msg.length > 300 ? (msg.slice(0, 300) + '...') : msg, 'danger');
+            } finally {
+                // Hide loading state
+                btnText.classList.remove('d-none');
+                spinner.classList.add('d-none');
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Load Equipment Data
+        async function loadEquipment() {
+            try {
+                const response = await fetch('../backend/create_new.php?action=list', { cache: 'no-store' });
+                const data = await parseJsonResponse(response);
+                const tbody = document.getElementById('equipmentData');
+                
+                if (Array.isArray(data) && data.length > 0) {
+                    // Store data globally for search functionality
+                    allEquipmentData = data;
+                    
+                    tbody.innerHTML = data.map(eq => {
+                        const image = eq.image ? `../backend/uploads/${eq.image}` : '../backend/uploads/default.png';
+                        const remaining = eq.remaining_amount ?? (eq.total_amount - eq.borrowed_amount);
+                        const equipmentType = eq.type || 'ไม่ระบุ';
+                        const assetKind = (eq.asset_kind || 'วัสดุ').toString();
+                        
+                        // สร้าง class สำหรับ badge ตามประเภท
+                        let badgeClass = 'bg-secondary';
+                        if (equipmentType.includes('IC')) badgeClass = 'bg-info';
+                        else if (equipmentType.includes('BOARD')) badgeClass = 'bg-primary';
+                        else if (equipmentType.includes('หนังสือ') || equipmentType.includes('เอกสาร')) badgeClass = 'bg-warning';
+                        else if (equipmentType.includes('Computer') || equipmentType.includes('PC')) badgeClass = 'bg-dark';
+                        else if (equipmentType.includes('Generator') || equipmentType.includes('Multimeter')) badgeClass = 'bg-success';
+                        
+                        return `
+                            <tr class="equipment-row">
+                                <td data-label="ID"><span class="badge bg-primary">#${eq.id}</span></td>
+                                <td data-label="รูปภาพ"><img src="${image}" alt="รูป" class="equipment-image"></td>
+                                <td data-label="ชื่ออุปกรณ์">
+                                    <strong>${eq.name}</strong>
+                                    ${eq.name_en ? `<br><small class="text-muted">${eq.name_en}</small>` : ''}
+                                </td>
+                                <td data-label="ประเภท"><span class="badge ${badgeClass}" title="${equipmentType}">${equipmentType.length > 15 ? equipmentType.substring(0, 15) + '...' : equipmentType}</span></td>
+                                <td data-label="หมวด"><span class="badge ${assetKind === 'ครุภัณฑ์' ? 'bg-dark' : 'bg-secondary'}" title="${assetKind}">${assetKind}</span></td>
+                                <td data-label="ราคา/หน่วย"><span class="badge bg-success">฿${parseFloat(eq.price || 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}</span></td>
+                                <td data-label="ทั้งหมด"><span class="badge bg-info">${eq.total_amount}</span></td>
+                                <td data-label="ยืมแล้ว"><span class="badge bg-warning">${eq.borrowed_amount}</span></td>
+                                <td data-label="คงเหลือ"><span class="badge bg-success">${remaining}</span></td>
+                                <td data-label="จัดการ">
+                                    <div class="action-buttons">
+                                        <button class="btn btn-action btn-edit" data-id="${eq.id}" title="แก้ไขข้อมูลอุปกรณ์">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                        <button class="btn btn-action btn-delete" data-id="${eq.id}" title="ลบอุปกรณ์">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                    
+                    // Add event listeners
+                    addEventListeners();
+
+                    // Initialize filters (once) + apply current filters/pagination
+                    initializeSearchFilters();
+                    filterEquipment();
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                                ไม่มีข้อมูลอุปกรณ์
+                            </td>
+                        </tr>
+                    `;
+
+                    // Clear pagination UI
+                    const pagination = document.getElementById('equipmentPagination');
+                    if (pagination) pagination.innerHTML = '';
+                    const summary = document.getElementById('paginationSummary');
+                    if (summary) summary.textContent = '';
+                    const searchInfo = document.getElementById('searchInfo');
+                    if (searchInfo) searchInfo.textContent = '';
+                }
+            } catch (error) {
+                const msg = stripHtmlToText(error?.message || '') || 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
+                document.getElementById('equipmentData').innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center text-danger py-4">
+                            <i class="bi bi-exclamation-triangle display-4 d-block mb-2"></i>
+                            ${msg.length > 200 ? (msg.slice(0, 200) + '...') : msg}
+                        </td>
+                    </tr>
+                `;
+
+                // Clear pagination UI
+                const pagination = document.getElementById('equipmentPagination');
+                if (pagination) pagination.innerHTML = '';
+                const summary = document.getElementById('paginationSummary');
+                if (summary) summary.textContent = '';
+            }
+        }
+
+        async function loadTypeOptions() {
+            const select = document.getElementById('equipment_type');
+            if (!select) return;
+
+            // keep current selection
+            const current = select.value;
+
+            // Always prefer backend list (editable)
+            const customOptionHtml = '<option value="__custom__">อื่นๆ / เพิ่มประเภทใหม่...</option>';
+            const firstOptionHtml = '<option value="">-- เลือกประเภทอุปกรณ์ --</option>';
+
+            try {
+                const response = await fetch('../backend/create_new.php?action=types', { cache: 'no-store' });
+                const typesFromDb = await parseJsonResponse(response);
+
+                const list = Array.isArray(typesFromDb) ? typesFromDb.filter(t => t && typeof t === 'string') : [];
+                const sorted = Array.from(new Set(list)).sort((a, b) => a.localeCompare(b, 'th'));
+                const optionsHtml = sorted.map(t => `<option value="${t}">${t}</option>`).join('');
+                select.innerHTML = firstOptionHtml + optionsHtml + customOptionHtml;
+
+                // Keep the filter dropdown in sync with latest types
+                loadTypeFilterOptions(sorted);
+            } catch (e) {
+                // If backend types endpoint fails, keep the original options
+                const msg = stripHtmlToText(e?.message || '') || 'ไม่สามารถโหลดประเภทอุปกรณ์ได้';
+                showAlert(msg.length > 300 ? (msg.slice(0, 300) + '...') : msg, 'warning');
+            }
+
+            // restore selection if possible
+            if (current) {
+                const exists = Array.from(select.options).some(o => o.value === current);
+                select.value = exists ? current : '';
+            }
+        }
+
+        async function loadTypeFilterOptions(typesFromCaller = null) {
+            const select = document.getElementById('typeFilter');
+            if (!select) return;
+
+            const current = select.value;
+            const firstOptionHtml = '<option value="">ทุกประเภท</option>';
+
+            try {
+                let list = [];
+                if (Array.isArray(typesFromCaller)) {
+                    list = typesFromCaller;
+                } else {
+                    const response = await fetch('../backend/create_new.php?action=types', { cache: 'no-store' });
+                    const types = await parseJsonResponse(response);
+                    list = Array.isArray(types) ? types.filter(t => t && typeof t === 'string') : [];
+                }
+
+                const sorted = Array.from(new Set(list)).sort((a, b) => a.localeCompare(b, 'th'));
+                const optionsHtml = sorted.map(t => `<option value="${t}">${t}</option>`).join('');
+                select.innerHTML = firstOptionHtml + optionsHtml;
+
+                // Restore selection if still exists
+                if (current) {
+                    const exists = Array.from(select.options).some(o => o.value === current);
+                    select.value = exists ? current : '';
+                }
+            } catch (e) {
+                // Fail silently; filter dropdown will still show "ทุกประเภท"
+                select.innerHTML = firstOptionHtml;
+                if (current) select.value = '';
+            }
+        }
+
+        async function loadTypesForManagement() {
+            const container = document.getElementById('typesTableContainer');
+            if (!container) return;
+            container.innerHTML = '<div class="text-center text-muted py-3"><div class="loading-spinner"></div> กำลังโหลด...</div>';
+
+            try {
+                const res = await fetch('../backend/create_new.php?action=types_with_counts', { cache: 'no-store' });
+                const rows = await res.json();
+
+                if (!Array.isArray(rows) || rows.length === 0) {
+                    container.innerHTML = '<div class="text-center text-muted py-3">ยังไม่มีประเภทในระบบ</div>';
+                    return;
+                }
+
+                const escapeHtml = (s) => (s || '').toString()
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+
+                const allTypes = rows.map(r => (r.type || '').toString());
+
+                const table = document.createElement('table');
+                table.className = 'table table-hover align-middle';
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">ประเภท</th>
+                            <th style="width: 10%;">จำนวน</th>
+                            <th style="width: 30%;">แก้ไขชื่อ/รวม</th>
+                            <th style="width: 30%;">ลบ (ย้ายไปประเภทใหม่)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows.map(r => {
+                            const type = (r.type || '').toString();
+                            const count = Number(r.count || 0);
+                            const safe = escapeHtml(type);
+                            const options = allTypes
+                                .filter(t => t !== type)
+                                .map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
+                                .join('');
+
+                            return `
+                                <tr data-type="${safe}">
+                                    <td><span class="badge bg-secondary" style="font-size:0.9rem;">${safe}</span></td>
+                                    <td><span class="badge bg-info">${count}</span></td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <input type="text" class="form-control form-control-sm" value="${safe}" data-role="rename-input">
+                                            <button class="btn btn-sm btn-outline-primary" data-action="rename">
+                                                <i class="bi bi-save"></i>
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">พิมพ์ชื่อใหม่เพื่อเปลี่ยน/รวม</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <select class="form-select form-select-sm" data-role="replacement">
+                                                <option value="">-- เลือกประเภทใหม่ --</option>
+                                                ${options}
+                                            </select>
+                                            <button class="btn btn-sm btn-outline-danger" data-action="delete" data-count="${count}">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">${count > 0 ? 'จำเป็นต้องเลือกประเภทใหม่เพื่อย้ายรายการ' : 'ถ้าไม่เลือก ระบบจะลบจากลิสต์ได้เลย'}</small>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                `;
+
+                container.innerHTML = '';
+                container.appendChild(table);
+
+                // Wire actions
+                container.querySelectorAll('button[data-action="rename"]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const tr = btn.closest('tr');
+                        const oldType = tr?.getAttribute('data-type') || '';
+                        const input = tr?.querySelector('input[data-role="rename-input"]');
+                        const newType = (input?.value || '').trim();
+                        if (!newType) return alert('กรุณาพิมพ์ประเภทใหม่');
+                        if (newType === oldType) return alert('ประเภทใหม่เหมือนเดิม');
+                        if (!confirm(`ยืนยันเปลี่ยน/รวมประเภท\n\n"${oldType}" → "${newType}" ?`)) return;
+
+                        const res = await fetch('../backend/create_new.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'rename_type', old_type: oldType, new_type: newType })
+                        });
+                        const data = await res.json().catch(() => null);
+                        if (data && data.success) {
+                            alert(`สำเร็จ: ย้าย ${data.affected_rows ?? 0} รายการ`);
+                            loadEquipment();
+                            loadTypeOptions();
+                            loadTypeFilterOptions();
+                            loadTypesForManagement();
+                        } else {
+                            alert((data && data.message) ? data.message : 'เกิดข้อผิดพลาด');
+                        }
+                    });
+                });
+
+                container.querySelectorAll('button[data-action="delete"]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const tr = btn.closest('tr');
+                        const oldType = tr?.getAttribute('data-type') || '';
+                        const count = Number(btn.getAttribute('data-count') || '0');
+                        const select = tr?.querySelector('select[data-role="replacement"]');
+                        const replacement = (select?.value || '').trim();
+
+                        if (count > 0 && !replacement) {
+                            alert('ประเภทนี้ถูกใช้งานอยู่ กรุณาเลือกประเภทใหม่เพื่อย้ายรายการ');
+                            return;
+                        }
+
+                        const msg = count > 0
+                            ? `ยืนยันลบประเภท "${oldType}" โดยย้ายทั้งหมดไปเป็น "${replacement}" ?`
+                            : `ยืนยันลบประเภท "${oldType}" ออกจากลิสต์? (ไม่มีรายการใช้อยู่)`;
+                        if (!confirm(msg)) return;
+
+                        const payload = { action: 'delete_type', old_type: oldType };
+                        if (replacement) payload.replacement_type = replacement;
+
+                        const res = await fetch('../backend/create_new.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json().catch(() => null);
+                        if (data && data.success) {
+                            alert(`สำเร็จ: ย้าย ${data.affected_rows ?? 0} รายการ`);
+                            loadEquipment();
+                            loadTypeOptions();
+                            loadTypeFilterOptions();
+                            loadTypesForManagement();
+                        } else {
+                            alert((data && data.message) ? data.message : 'เกิดข้อผิดพลาด');
+                        }
+                    });
+                });
+            } catch (e) {
+                container.innerHTML = '<div class="text-center text-danger py-3">โหลดข้อมูลประเภทไม่สำเร็จ</div>';
+            }
+        }
+
+        // Global variable to store equipment data
+        let allEquipmentData = [];
+        let searchFiltersInitialized = false;
+
+        // Pagination + asset-kind filter state
+        const EQUIPMENT_PAGE_SIZE = 10;
+        let equipmentCurrentPage = 1;
+        let equipmentAssetKindFilter = ''; // '' = all
+
+        // Search and filter functionality
+        function initializeSearchFilters() {
+            if (searchFiltersInitialized) return;
+            searchFiltersInitialized = true;
+
+            const searchInput = document.getElementById('searchInput');
+            const typeFilter = document.getElementById('typeFilter');
+            const clearSearch = document.getElementById('clearSearch');
+            const assetKindBtns = document.querySelectorAll('[data-role="asset-kind-filter"]');
+
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    equipmentCurrentPage = 1;
+                    filterEquipment();
+                });
+            }
+
+            if (typeFilter) {
+                typeFilter.addEventListener('change', function() {
+                    equipmentCurrentPage = 1;
+                    filterEquipment();
+                });
+            }
+
+            if (clearSearch) {
+                clearSearch.addEventListener('click', function() {
+                    if (searchInput) searchInput.value = '';
+                    if (typeFilter) typeFilter.value = '';
+                    equipmentAssetKindFilter = '';
+                    equipmentCurrentPage = 1;
+                    setActiveAssetKindButton('');
+                    filterEquipment();
+                    if (searchInput) searchInput.focus();
+                });
+            }
+
+            assetKindBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const kind = (btn.getAttribute('data-kind') || '').trim();
+                    equipmentAssetKindFilter = kind;
+                    equipmentCurrentPage = 1;
+                    setActiveAssetKindButton(kind);
+                    filterEquipment();
+                });
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                    e.preventDefault();
+                    if (searchInput) {
+                        searchInput.focus();
+                        searchInput.select();
+                    }
+                }
+                if (e.key === 'Escape' && document.activeElement === searchInput && clearSearch) {
+                    clearSearch.click();
+                }
+            });
+        }
+
+        function setActiveAssetKindButton(kind) {
+            document.querySelectorAll('[data-role="asset-kind-filter"]').forEach(btn => {
+                const k = (btn.getAttribute('data-kind') || '').trim();
+                if (k === (kind || '')) {
+                    btn.classList.add('active');
+                    btn.classList.remove('btn-outline-light');
+                    btn.classList.add('btn-light');
+                } else {
+                    btn.classList.remove('active');
+                    btn.classList.remove('btn-light');
+                    btn.classList.add('btn-outline-light');
+                }
+            });
+        }
+
+        function updateEquipmentSummary(totalMatching, shownCount, totalAll, currentPage, totalPages) {
+            const searchInfo = document.getElementById('searchInfo');
+            const summary = document.getElementById('paginationSummary');
+            const parts = [];
+
+            if (searchInfo) {
+                if (totalAll === 0) {
+                    searchInfo.textContent = '';
+                } else if (totalMatching !== totalAll) {
+                    searchInfo.textContent = `แสดง ${shownCount} รายการจากที่ค้นพบ ${totalMatching} รายการ (ทั้งหมด ${totalAll} รายการ)`;
+                } else {
+                    searchInfo.textContent = `แสดง ${shownCount} รายการจากทั้งหมด ${totalAll} รายการ`;
+                }
+            }
+
+            if (summary) {
+                if (totalMatching <= EQUIPMENT_PAGE_SIZE) {
+                    summary.textContent = totalMatching > 0 ? `หน้า 1/1` : '';
+                    return;
+                }
+                parts.push(`หน้า ${currentPage}/${totalPages}`);
+                if (equipmentAssetKindFilter) parts.push(`หมวด: ${equipmentAssetKindFilter}`);
+                summary.textContent = parts.join(' • ');
+            }
+        }
+
+        function buildPageList(totalPages, currentPage) {
+            if (totalPages <= 7) {
+                return Array.from({ length: totalPages }, (_, i) => i + 1);
+            }
+            const pages = new Set([1, totalPages, currentPage, currentPage - 1, currentPage + 1]);
+            const arr = Array.from(pages).filter(p => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+
+            // Fill gaps around current if needed
+            while (arr.length < 7) {
+                const min = arr[0];
+                const max = arr[arr.length - 1];
+                if (min > 2) arr.unshift(min - 1);
+                else if (max < totalPages - 1) arr.push(max + 1);
+                else break;
+            }
+            return arr;
+        }
+
+        function renderEquipmentPagination(totalMatching, totalPages) {
+            const ul = document.getElementById('equipmentPagination');
+            if (!ul) return;
+
+            if (totalMatching <= EQUIPMENT_PAGE_SIZE) {
+                ul.innerHTML = '';
+                return;
+            }
+
+            const pageList = buildPageList(totalPages, equipmentCurrentPage);
+            const makeItem = (label, page, disabled, active = false, ariaLabel = '') => {
+                const li = document.createElement('li');
+                li.className = `page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}`;
+                const a = document.createElement('a');
+                a.className = 'page-link';
+                a.href = '#';
+                a.textContent = label;
+                if (ariaLabel) a.setAttribute('aria-label', ariaLabel);
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (disabled) return;
+                    equipmentCurrentPage = page;
+                    filterEquipment();
+                });
+                li.appendChild(a);
+                return li;
+            };
+
+            ul.innerHTML = '';
+
+            ul.appendChild(makeItem('«', Math.max(1, equipmentCurrentPage - 1), equipmentCurrentPage <= 1, false, 'ก่อนหน้า'));
+            pageList.forEach(p => {
+                ul.appendChild(makeItem(String(p), p, false, p === equipmentCurrentPage));
+            });
+            ul.appendChild(makeItem('»', Math.min(totalPages, equipmentCurrentPage + 1), equipmentCurrentPage >= totalPages, false, 'ถัดไป'));
+        }
+
+        function filterEquipment() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const typeFilter = document.getElementById('typeFilter').value;
+            const rows = document.querySelectorAll('#equipmentData tr');
+
+            const matchingRows = [];
+
+            rows.forEach(row => {
+                const cells = row.cells;
+                if (!cells || cells.length < 4) return;
+
+                const id = cells[0].textContent.toLowerCase();
+                const name = cells[2].textContent.toLowerCase();
+                const type = cells[3].querySelector('.badge')?.getAttribute('title')?.toLowerCase() || '';
+                const assetKind = cells[4].textContent.toLowerCase();
+                const price = cells[5].textContent.toLowerCase();
+
+                // Check search term match
+                const matchesSearch = !searchTerm || 
+                    id.includes(searchTerm) || 
+                    name.includes(searchTerm) || 
+                    type.includes(searchTerm) ||
+                    assetKind.includes(searchTerm) ||
+                    price.includes(searchTerm);
+
+                // Check type filter match
+                const matchesType = !typeFilter || type.includes(typeFilter.toLowerCase());
+
+                // Check asset-kind filter match
+                const matchesAssetKind = !equipmentAssetKindFilter || assetKind.includes(equipmentAssetKindFilter.toLowerCase());
+
+                // Collect matching rows (pagination later)
+                if (matchesSearch && matchesType && matchesAssetKind) {
+                    matchingRows.push(row);
+                }
+
+                // Hide all by default (then show the page slice)
+                row.style.display = 'none';
+                removeHighlight(row);
+            });
+
+            const totalAll = Array.isArray(allEquipmentData) ? allEquipmentData.length : 0;
+            const totalMatching = matchingRows.length;
+            const totalPages = Math.max(1, Math.ceil(totalMatching / EQUIPMENT_PAGE_SIZE));
+            if (equipmentCurrentPage > totalPages) equipmentCurrentPage = totalPages;
+            if (equipmentCurrentPage < 1) equipmentCurrentPage = 1;
+
+            const start = (equipmentCurrentPage - 1) * EQUIPMENT_PAGE_SIZE;
+            const end = start + EQUIPMENT_PAGE_SIZE;
+            const pageRows = matchingRows.slice(start, end);
+
+            pageRows.forEach(row => {
+                row.style.display = 'table-row';
+                if (searchTerm) {
+                    highlightText(row, searchTerm);
+                }
+            });
+
+            renderEquipmentPagination(totalMatching, totalPages);
+            updateEquipmentSummary(totalMatching, pageRows.length, totalAll, equipmentCurrentPage, totalPages);
+        }
+
+        function highlightText(row, searchTerm) {
+            const cells = [row.cells[0], row.cells[2], row.cells[5]]; // ID, Name, and Price columns
+            cells.forEach(cell => {
+                if (!cell) return;
+                const originalText = cell.getAttribute('data-original') || cell.textContent;
+                cell.setAttribute('data-original', originalText);
+                
+                const regex = new RegExp(`(${searchTerm})`, 'gi');
+                const highlightedText = originalText.replace(regex, '<span class="highlight">$1</span>');
+                cell.innerHTML = highlightedText;
+            });
+        }
+
+        function removeHighlight(row) {
+            const cells = [row.cells[0], row.cells[2], row.cells[5]]; // ID, Name, and Price columns
+            cells.forEach(cell => {
+                if (!cell) return;
+                const originalText = cell.getAttribute('data-original');
+                if (originalText) {
+                    cell.textContent = originalText;
+                    cell.removeAttribute('data-original');
+                }
+            });
+        }
+
+        // Add Event Listeners for Table Actions
+        function addEventListeners() {
+            // Edit equipment buttons
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const equipmentId = this.getAttribute('data-id');
+                    
+                    try {
+                        // ดึงข้อมูลอุปกรณ์ที่จะแก้ไข
+                        const response = await fetch('../backend/get_equipment.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: equipmentId })
+                        });
+                        
+                        const result = await response.json();
+                        if (result.success && result.data) {
+                            const equipment = result.data;
+                            
+                            // เติมข้อมูลในฟอร์ม
+                            document.getElementById('equipment_id').value = equipment.id;
+                            document.getElementById('equipment_name').value = equipment.name;
+                            document.getElementById('equipment_name_en').value = equipment.name_en || '';
+                            document.getElementById('equipment_asset_kind').value = equipment.asset_kind || 'วัสดุ';
+                            document.getElementById('fixed_return_at').value = toDatetimeLocalValue(equipment.fixed_return_at);
+                            toggleFixedReturnUI();
+                            const typeSelect = document.getElementById('equipment_type');
+                            const customWrapper = document.getElementById('customTypeWrapper');
+                            const customInput = document.getElementById('custom_equipment_type');
+                            const typeExists = Array.from(typeSelect.options).some(o => o.value === equipment.type);
+                            if (typeExists) {
+                                typeSelect.value = equipment.type;
+                                customWrapper.style.display = 'none';
+                                customInput.value = '';
+                            } else {
+                                typeSelect.value = '__custom__';
+                                customWrapper.style.display = 'block';
+                                customInput.value = equipment.type || '';
+                            }
+                            document.getElementById('equipment_price').value = equipment.price;
+                            document.getElementById('total_amount').value = equipment.total_amount;
+                            document.getElementById('borrowed_amount').value = equipment.borrowed_amount;
+                            calculateRemaining();
+                            
+                            // เปลี่ยนหัวข้อฟอร์ม
+                            document.getElementById('formTitle').innerHTML = '<i class="bi bi-pencil-square text-warning"></i> แก้ไขข้อมูลอุปกรณ์';
+                            
+                            // เปลี่ยนข้อความปุ่มเป็น "อัปเดต"
+                            const submitBtn = document.querySelector('#equipmentForm button[type="submit"] .btn-text');
+                            submitBtn.textContent = 'อัปเดตอุปกรณ์';
+                            
+                            // แสดงปุ่มยกเลิก
+                            document.getElementById('cancelEditContainer').classList.remove('d-none');
+                            
+                            // ทำให้ input file ไม่ required เมื่อแก้ไข
+                            document.getElementById('equipment_image').required = false;
+                            
+                            // แสดงรูปภาพหากมี
+                            if (equipment.image_path) {
+                                const previewImage = document.getElementById('previewImage');
+                                const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+                                const uploadArea = document.getElementById('imageUploadArea');
+                                
+                                previewImage.src = '../backend/uploads/' + equipment.image_path;
+                                previewImage.style.display = 'block';
+                                uploadPlaceholder.style.display = 'none';
+                                uploadArea.classList.add('has-image');
+                            }
+                            
+                            // เลื่อนขึ้นไปที่ฟอร์ม
+                            document.querySelector('.form-card').scrollIntoView({ 
+                                behavior: 'smooth', 
+                                block: 'start' 
+                            });
+                            
+                            showAlert('โหลดข้อมูลอุปกรณ์สำเร็จ กรุณาแก้ไขข้อมูลในฟอร์ม', 'info');
+                        } else {
+                            showAlert('ไม่สามารถโหลดข้อมูลอุปกรณ์ได้', 'warning');
+                        }
+                    } catch (error) {
+                        showAlert('เกิดข้อผิดพลาดในการโหลดข้อมูล', 'danger');
+                    }
+                });
+            });
+
+            // Delete buttons
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const equipmentId = this.getAttribute('data-id');
+                    
+                    if (!confirm('คุณต้องการลบอุปกรณ์นี้ใช่หรือไม่?\nการดำเนินการนี้ไม่สามารถย้อนกลับได้')) return;
+                    
+                    try {
+                        const response = await fetch('../backend/create_new.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'delete', id: equipmentId })
+                        });
+                        
+                        const result = await response.json();
+                        if (result.success) {
+                            showAlert('ลบอุปกรณ์สำเร็จ!', 'success');
+                            loadEquipment();
+                        } else {
+                            showAlert(result.message || 'เกิดข้อผิดพลาดในการลบ', 'danger');
+                        }
+                    } catch (error) {
+                        showAlert('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'danger');
+                    }
+                });
+            });
+        }
+
+        // Cancel Edit Function
+        function cancelEdit() {
+            // รีเซ็ตฟอร์ม
+            document.getElementById('equipmentForm').reset();
+            document.getElementById('equipment_id').value = '';
+            document.getElementById('fixed_return_at').value = '';
+            toggleFixedReturnUI();
+            
+            // รีเซ็ตรูปภาพ
+            document.getElementById('previewImage').style.display = 'none';
+            document.getElementById('uploadPlaceholder').style.display = 'block';
+            document.getElementById('imageUploadArea').classList.remove('has-image');
+            
+            // เปลี่ยนหัวข้อกลับเป็น "เพิ่มอุปกรณ์ใหม่"
+            document.getElementById('formTitle').innerHTML = '<i class="bi bi-plus-circle text-primary"></i> เพิ่มอุปกรณ์ใหม่';
+            
+            // เปลี่ยนข้อความปุ่มกลับเป็น "เพิ่มอุปกรณ์"
+            document.querySelector('#equipmentForm button[type="submit"] .btn-text').textContent = 'เพิ่มอุปกรณ์';
+            
+            // ซ่อนปุ่มยกเลิก
+            document.getElementById('cancelEditContainer').classList.add('d-none');
+            
+            // ทำให้ input file required อีกครั้ง
+            document.getElementById('equipment_image').required = true;
+            
+            showAlert('ยกเลิกการแก้ไขแล้ว', 'info');
+        }
+        
+        // Add event listener for cancel edit button
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('cancelEditBtn').addEventListener('click', cancelEdit);
+            loadEquipment();
+            loadTypeOptions();
+            loadTypeFilterOptions();
+            const kindEl = document.getElementById('equipment_asset_kind');
+            if (kindEl) {
+                kindEl.addEventListener('change', toggleFixedReturnUI);
+            }
+            toggleFixedReturnUI();
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const manageBtn = document.getElementById('manageTypesBtn');
+            const modalEl = document.getElementById('manageTypesModal');
+            if (!manageBtn || !modalEl) return;
+            const modal = new bootstrap.Modal(modalEl);
+            manageBtn.addEventListener('click', async function() {
+                await loadTypesForManagement();
+                modal.show();
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const addBtn = document.getElementById('addTypeBtn');
+            const input = document.getElementById('newTypeName');
+            if (!addBtn || !input) return;
+            const handler = async () => {
+                const type = (input.value || '').trim();
+                if (!type) return alert('กรุณาพิมพ์ชื่อประเภทใหม่');
+                const res = await fetch('../backend/create_new.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'add_type', type })
+                });
+                const data = await res.json().catch(() => null);
+                if (data && data.success) {
+                    input.value = '';
+                    loadTypeOptions();
+                    loadTypeFilterOptions();
+                    loadTypesForManagement();
+                    alert('เพิ่มประเภทสำเร็จ');
+                } else {
+                    alert((data && data.message) ? data.message : 'เกิดข้อผิดพลาด');
+                }
+            };
+            addBtn.addEventListener('click', handler);
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handler();
+                }
+            });
+        });
+
+        // Toggle custom type input
+        document.addEventListener('DOMContentLoaded', function() {
+            const typeSelect = document.getElementById('equipment_type');
+            const wrapper = document.getElementById('customTypeWrapper');
+            const input = document.getElementById('custom_equipment_type');
+            if (!typeSelect || !wrapper || !input) return;
+            typeSelect.addEventListener('change', function() {
+                if (this.value === '__custom__') {
+                    wrapper.style.display = 'block';
+                    input.focus();
+                } else {
+                    wrapper.style.display = 'none';
+                    input.value = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+services:
+  app:
+    build: .
+    container_name: projectnew_app
+    ports:
+      - "8082:80"
+    volumes:
+      - .:/var/www/html
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=db
+      - DB_USER=psu_user
+      - DB_PASSWORD=psu_pass
+      - DB_NAME=student_db
+      - TZ=Asia/Bangkok
+    depends_on:
+      - db
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: projectnew_mailhog
+    profiles: ["dev"]
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+    # SMTP is available to other containers at mailhog:1025
+
+  db:
+    image: mariadb:10.4
+    container_name: projectnew_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: student_db
+      MYSQL_USER: psu_user
+      MYSQL_PASSWORD: psu_pass
+      TZ: Asia/Bangkok
+    volumes:
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: projectnew_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: rootpassword
+      TZ: Asia/Bangkok
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
